@@ -10,55 +10,62 @@ export function BusinessHero() {
   const copy = getBusinessHeroCopy(lang);
 
   return (
-    <section className="relative bg-[#111111] overflow-hidden">
-      {/* Subtle grid overlay */}
+    <section className="relative bg-[#0b0d12] overflow-hidden">
+      {/* Subtle architectural grid */}
       <div
-        className="absolute inset-0 opacity-[0.04]"
+        className="absolute inset-0 opacity-[0.06]"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)",
-          backgroundSize: "60px 60px",
+            "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)",
+          backgroundSize: "80px 80px",
         }}
       />
+      <div className="absolute -left-24 top-1/3 w-[520px] h-[520px] rounded-full bg-brand/15 blur-[130px] pointer-events-none" />
 
-      <div className="relative mx-auto max-w-[1280px] px-6 lg:px-16 pt-32 pb-20 lg:pt-44 lg:pb-24">
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="text-[#C0392B] text-[10px] font-medium tracking-[4px] uppercase mb-7"
-        >
-          {copy.badge}
-        </motion.p>
+      <div className="relative mx-auto max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20 pt-[108px] pb-16 lg:pt-[152px] lg:pb-24">
+        <div className="mx-auto max-w-[1760px]">
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="inline-flex items-center gap-2.5 text-white/80 text-[12px] font-semibold tracking-[0.18em] uppercase mb-5"
+          >
+            <span
+              aria-hidden="true"
+              className="w-3 h-3 bg-brand -skew-x-[20deg] inline-block shrink-0"
+            />
+            <span>{copy.badge}</span>
+          </motion.p>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="text-white font-black leading-[1.05] tracking-[-2px] mb-8"
-          style={{ fontSize: "clamp(40px, 7vw, 80px)" }}
-        >
-          {copy.line1}
-          <br />
-          {copy.line2}
-        </motion.h1>
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="text-white font-semibold leading-[1.15] tracking-[-0.03em] mb-6 break-keep"
+            style={{ fontSize: "clamp(30px, 4.6vw, 64px)" }}
+          >
+            {copy.line1}
+            <br />
+            {copy.line2}
+          </motion.h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="text-white/65 text-[15px] font-light leading-[1.9] max-w-xl"
-        >
-          {copy.subtitle}
-        </motion.p>
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="text-white/75 text-[15px] sm:text-[17px] lg:text-[18px] font-light leading-[1.75] max-w-2xl break-keep"
+          >
+            {copy.subtitle}
+          </motion.p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <StatsBand stats={copy.stats} />
-        </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <StatsBand stats={copy.stats} />
+          </motion.div>
+        </div>
       </div>
     </section>
   );

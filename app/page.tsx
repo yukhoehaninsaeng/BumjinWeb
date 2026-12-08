@@ -2,20 +2,25 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import {
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
-  ChevronRight,
-  Mail,
-  Phone,
-  MapPin,
-  ExternalLink,
-  Download,
   BadgeCheck,
+  ChevronDown,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  Mail,
+  MapPin,
+  Minus,
+  Phone,
+  Plus,
 } from "lucide-react";
 
-import { FactoryGlobeMap } from "@/components/ui/factory-globe-map";
+import { FactoryGlobeMap, FACTORIES } from "@/components/ui/factory-globe-map";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { translations, type Lang } from "@/lib/translations";
 import { useLang } from "@/lib/hooks/useLang";
@@ -38,9 +43,9 @@ function FadeIn({
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 6 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.35, delay, ease: [0.25, 0.1, 0.25, 1] }}
+      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -48,80 +53,403 @@ function FadeIn({
   );
 }
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
+function SectionHeading({ title }: { title: string }) {
   return (
-    <p className="inline-flex items-center gap-2.5 text-[12px] font-semibold tracking-[0.12em] uppercase text-gray-500 mb-3">
-      <span aria-hidden="true" className="w-3 h-[2px] bg-red-600 inline-block" />
-      <span>{children}</span>
-    </p>
+    <h2
+      className="inline-block font-semibold leading-[1.2] tracking-[-0.03em] text-black break-keep"
+      style={{ fontSize: "clamp(28px, 3.6vw, 56px)" }}
+    >
+      {title}
+      <span className="heading-accent-mark" aria-hidden="true" />
+    </h2>
   );
 }
 
-/* ─── COMPANY ─── */
+function CircleCTA({
+  href,
+  label,
+  external,
+  light = false,
+  isLink = false,
+}: {
+  href: string;
+  label: string;
+  external?: boolean;
+  light?: boolean;
+  isLink?: boolean;
+}) {
+  const content = (
+    <>
+      <span className="break-keep">{label}</span>
+      <span
+        className={`btn-circle-icon w-10 h-10 sm:w-11 sm:h-11 rounded-full border shrink-0 flex items-center justify-center transition-all duration-200 ${
+          light ? "border-white/40 text-white" : "border-[#dddddd] text-black"
+        }`}
+      >
+        <ArrowRight className="size-4" />
+      </span>
+    </>
+  );
 
-function CompanySection({ lang }: { lang: Lang }) {
-  const t = translations[lang].company;
+  const cls = `btn-circle-cta inline-flex items-center gap-3.5 text-[15px] sm:text-[16px] font-semibold transition-colors ${
+    light ? "text-white hover:text-brand" : "text-black hover:text-brand"
+  }`;
+
+  if (isLink) {
+    return (
+      <Link href={href} className={cls}>
+        {content}
+      </Link>
+    );
+  }
 
   return (
-    <section id="about" className="bg-white py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <SectionLabel>{t.label}</SectionLabel>
+    <a
+      href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+      className={cls}
+    >
+      {content}
+    </a>
+  );
+}
 
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-20 mb-16">
-          <FadeIn>
-            <h2
-              className="font-black leading-[1.08] tracking-tight text-gray-900"
-              style={{ fontSize: "clamp(32px, 4vw, 56px)" }}
+/* ─── Right-side OCI Vertical Section Pagination ─── */
+
+const SECTION_NAV: { id: string; labels: Record<Lang, string> }[] = [
+  { id: "hero", labels: { ko: "메인", en: "Main", zh: "首页", ja: "メイン" } },
+  { id: "about", labels: { ko: "비전", en: "Vision", zh: "愿景", ja: "ビジョン" } },
+  { id: "solutions", labels: { ko: "사업영역", en: "Business", zh: "业务", ja: "事業" } },
+  { id: "capabilities", labels: { ko: "핵심기술", en: "Tech", zh: "技术", ja: "技術" } },
+  { id: "operations", labels: { ko: "글로벌거점", en: "Global", zh: "全球", ja: "グローバル" } },
+  { id: "process", labels: { ko: "제조공정", en: "Process", zh: "工艺", ja: "工程" } },
+  { id: "clients", labels: { ko: "고객사", en: "Clients", zh: "客户", ja: "顧客" } },
+  { id: "contact", labels: { ko: "문의안내", en: "Contact", zh: "联系", ja: "問合せ" } },
+];
+
+function SectionPagination({
+  activeId,
+  lang,
+}: {
+  activeId: string;
+  lang: Lang;
+}) {
+  const isDarkHero = activeId === "hero";
+
+  return (
+    <aside
+      aria-label="Section pagination"
+      className="hidden 2xl:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 flex-col items-end"
+    >
+      {SECTION_NAV.map((sec, i) => {
+        const active = activeId === sec.id;
+        return (
+          <div key={sec.id} className="flex flex-col items-end">
+            <a
+              href={`#${sec.id}`}
+              className="group flex items-center gap-2.5 py-0.5"
             >
-              {t.heading}
-              <br />
-              <span className="text-red-600">{t.headingAccent}</span>
-            </h2>
-          </FadeIn>
-          <FadeIn delay={0.1} className="flex flex-col justify-end">
-            <p className="text-gray-600 text-[15px] leading-relaxed mb-6 break-keep">{t.body}</p>
-            <div className="flex flex-wrap items-center gap-6">
-              <a href="#contact" className="inline-flex items-center gap-2 text-red-600 font-semibold text-[13px] hover:gap-3 transition-all group">
-                {t.inquiryLink}
-                <ArrowUpRight className="size-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </a>
-              <Link href="/company" className="inline-flex items-center gap-1.5 text-gray-600 hover:text-gray-900 font-medium text-[13px] transition-colors">
-                {translations[lang].business.more}
-                <ChevronRight className="size-4" />
-              </Link>
-            </div>
-          </FadeIn>
-        </div>
-
-        {/* Large stats */}
-        <div className="border-t border-gray-200 pt-12 grid grid-cols-2 lg:grid-cols-5 gap-y-8">
-          {t.stats.map((s, i) => (
-            <FadeIn key={s.label} delay={i * 0.05}>
-              <div
-                className={`${
-                  i % 2 === 1 ? "pl-4" : "pr-4"
-                } ${i > 0 ? "lg:pl-6" : "lg:pl-0"} ${
-                  i < t.stats.length - 1 ? "lg:pr-6 lg:border-r lg:border-gray-200/80" : "lg:pr-0"
+              <span
+                className={`text-[12px] font-semibold whitespace-nowrap transition-all duration-200 ${
+                  active
+                    ? isDarkHero
+                      ? "opacity-100 text-white"
+                      : "opacity-100 text-brand"
+                    : "opacity-0 group-hover:opacity-100 text-[#999999]"
                 }`}
               >
-                <p
-                  className="font-black text-gray-900 leading-none tracking-tight whitespace-nowrap"
-                  style={{ fontSize: "clamp(28px, 2.8vw, 42px)" }}
-                >
-                  {s.value}
-                </p>
-                <p className="text-[13px] font-semibold text-gray-800 mt-3 break-keep">{s.label}</p>
-                {s.sub && <p className="text-[11px] text-gray-400 mt-1 break-keep">{s.sub}</p>}
+                {sec.labels[lang]}
+              </span>
+              <span
+                className={`w-2.5 h-2.5 rounded-full transition-all duration-200 ${
+                  active
+                    ? "bg-brand scale-110"
+                    : isDarkHero
+                      ? "bg-white/35 group-hover:bg-white"
+                      : "bg-[#dddddd] group-hover:bg-black"
+                }`}
+              />
+            </a>
+            {i < SECTION_NAV.length - 1 && (
+              <span
+                className={`w-px h-[15px] mr-[4.5px] ${
+                  isDarkHero ? "bg-white/25" : "bg-[#eeeeee]"
+                }`}
+              />
+            )}
+          </div>
+        );
+      })}
+    </aside>
+  );
+}
+
+/* ─── HERO VIDEO — Original Full-Bleed Video + OCI Glassmorphic Quick Stack ─── */
+
+const HERO_COPY: Record<Lang, { tag: string; headline: string; body: string }> =
+  {
+    ko: {
+      tag: "Since 1991 — BUMJIN",
+      headline: "고객과 범진人의 동행으로\n미래를 여는 제조 파트너",
+      body: "1991년 창립 이래 전자(사운드바·스피커 ODM/OEM)부터 정밀 금형·사출, R&D, 스타트업 완제품 양산까지 원스톱 제조 솔루션을 제공합니다.",
+    },
+    en: {
+      tag: "Since 1991 — BUMJIN",
+      headline: "Your One-Stop\nManufacturing Partner",
+      body: "Since 1991, Bumjin delivers vertically integrated manufacturing — from audio electronics ODM/OEM and precision molding to R&D and startup mass production.",
+    },
+    zh: {
+      tag: "1991年创立 — 范振 (BUMJIN)",
+      headline: "与客户及范振人同行\n共创未来的制造伙伴",
+      body: "自1991年创立以来，范振提供涵盖音响电子ODM/OEM、精密模具与注塑、研发及初创产品量产的一站式全球制造服务。",
+    },
+    ja: {
+      tag: "1991年創業 — 範珍 (BUMJIN)",
+      headline: "顧客と範珍人の同行で\n未来を拓く製造パートナー",
+      body: "1991年の創業以来、音響電子ODM/OEMから精密金型・射出成形、研究開発・スタートアップ製品量産までワンストップ製造ソリューションを提供します。",
+    },
+  };
+
+function HeroVideo({ lang }: { lang: Lang }) {
+  const c = HERO_COPY[lang];
+  const heroT = translations[lang].hero;
+
+  return (
+    <section
+      id="hero"
+      className="relative min-h-screen flex items-center bg-[#0b0d12] text-white overflow-hidden"
+    >
+      {/* Original Background Video */}
+      <video
+        src="/Bumjin_Web_video_720p.mp4"
+        autoPlay
+        muted
+        loop
+        playsInline
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+
+      {/* Directional dark gradient for clear readability */}
+      <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/40" />
+
+      {/* Main Responsive Container */}
+      <div className="relative z-10 mx-auto w-full max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20 pt-[104px] pb-16 lg:pt-[140px] lg:pb-24">
+        <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-10 xl:gap-14">
+          {/* Left: Headline & Actions */}
+          <div className="min-w-0 max-w-3xl">
+            <p className="inline-flex items-center gap-2.5 text-[12px] sm:text-[13px] font-semibold tracking-[0.16em] uppercase text-white/80 mb-5">
+              <span
+                aria-hidden="true"
+                className="w-3 h-3 bg-brand -skew-x-[20deg] inline-block shrink-0"
+              />
+              <span>{c.tag}</span>
+            </p>
+
+            <h1
+              className="font-bold text-white leading-[1.15] tracking-[-0.03em] mb-6 whitespace-pre-line break-keep"
+              style={{ fontSize: "clamp(28px, 4.4vw, 64px)" }}
+            >
+              {c.headline}
+            </h1>
+
+            <p className="text-white/80 text-[15px] sm:text-[17px] lg:text-[19px] leading-[1.7] font-light max-w-xl mb-9 break-keep">
+              {c.body}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+              <CircleCTA href="#contact" label={heroT.cta1} light />
+              <Link
+                href="/business"
+                className="text-[14px] font-semibold text-white border border-white/40 hover:border-brand hover:bg-brand px-6 py-3 transition-colors whitespace-nowrap"
+              >
+                {heroT.cta2}
+              </Link>
+            </div>
+          </div>
+
+          {/* Right: OCI-Style 4-Card Glassmorphic Stack (stacks cleanly below on < xl) */}
+          <div className="w-full xl:w-[420px] shrink-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-2.5">
+            {/* Card 1: Production Snapshot */}
+            <div className="hero-glass-card p-5">
+              <div className="flex items-center justify-between gap-2 text-[12px] mb-2">
+                <span className="font-semibold text-white">
+                  {lang === "ko" ? "글로벌 생산 역량" : "GLOBAL CAPACITY"}
+                </span>
+                <span className="text-white/60">6 Countries · 8 Sites</span>
               </div>
-            </FadeIn>
-          ))}
+              <div className="flex items-baseline justify-between gap-3 flex-wrap">
+                <span className="text-[34px] sm:text-[38px] font-light leading-none tracking-tight">
+                  50M+
+                </span>
+                <div className="text-right text-[12px]">
+                  <p className="text-brand font-semibold">▲ Since 1991</p>
+                  <p className="text-white/70">
+                    {lang === "ko" ? "원스톱 ODM/OEM 양산" : "One-Stop ODM/OEM"}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 2: Brochure & Catalogue */}
+            <div className="hero-glass-card p-5 space-y-2">
+              <p className="text-[12px] font-semibold text-white">
+                {lang === "ko" ? "주요 자료" : "KEY RESOURCES"}
+              </p>
+              <a
+                href="https://drive.google.com/file/d/1AgTHbT-8cOA8aY0oUcxPmB6OSDs0g3Fw/view?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between bg-white/10 hover:bg-brand px-4 h-[46px] text-[13px] font-medium transition-colors"
+              >
+                <span className="truncate pr-2">Brochure Download</span>
+                <Download className="size-4 shrink-0" />
+              </a>
+              <a
+                href="https://drive.google.com/file/d/1OMeKEWeAUa3uC3UYUXJz3uirCXcg57UE/view?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between bg-white/10 hover:bg-brand px-4 h-[46px] text-[13px] font-medium transition-colors"
+              >
+                <span className="truncate pr-2">CES2025 Catalogue</span>
+                <Download className="size-4 shrink-0" />
+              </a>
+            </div>
+
+            {/* Card 3: Divisions */}
+            <div className="hero-glass-card p-5">
+              <p className="text-[12px] font-semibold text-white mb-2.5">
+                {lang === "ko" ? "핵심 사업부" : "DIVISIONS"}
+              </p>
+              <div className="divide-y divide-white/20 text-[13px]">
+                <Link
+                  href="/business/electronics"
+                  className="flex items-center justify-between pb-2.5 hover:text-brand transition-colors"
+                >
+                  <span className="truncate pr-2">
+                    {lang === "ko"
+                      ? "전자사업부 (사운드바 · 스피커 ODM/OEM)"
+                      : "Electronics (Audio ODM/OEM)"}
+                  </span>
+                  <ArrowUpRight className="size-3.5 shrink-0" />
+                </Link>
+                <Link
+                  href="/business/molding"
+                  className="flex items-center justify-between pt-2.5 hover:text-brand transition-colors"
+                >
+                  <span className="truncate pr-2">
+                    {lang === "ko"
+                      ? "금형 · 사출사업부 & 스타트업 랩"
+                      : "Mold & Injection / Startup Lab"}
+                  </span>
+                  <ArrowUpRight className="size-3.5 shrink-0" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Card 4: Quick Links Bar */}
+            <div className="hero-glass-card grid grid-cols-3 divide-x divide-white/25 text-[13px] font-semibold">
+              <a
+                href="#contact"
+                className="py-3.5 px-2 flex items-center justify-center gap-1 hover:bg-brand transition-colors whitespace-nowrap"
+              >
+                <span>{lang === "ko" ? "문의" : "Inquiry"}</span>
+                <ArrowUpRight className="size-3.5 shrink-0" />
+              </a>
+              <a
+                href="https://bumjin.career.greetinghr.com/ko/home"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-3.5 px-2 flex items-center justify-center gap-1 hover:bg-brand transition-colors whitespace-nowrap"
+              >
+                <span>{lang === "ko" ? "채용" : "Careers"}</span>
+                <ArrowUpRight className="size-3.5 shrink-0" />
+              </a>
+              <Link
+                href="/company#location"
+                className="py-3.5 px-2 flex items-center justify-center gap-1 hover:bg-brand transition-colors whitespace-nowrap"
+              >
+                <span>{lang === "ko" ? "오시는길" : "Map"}</span>
+                <MapPin className="size-3.5 shrink-0" />
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-/* ─── BUSINESS AREAS — editorial numbered list with real links ─── */
+/* ─── COMPANY / VISION (OCI 3-Column Editorial) ─── */
+
+function CompanySection({ lang }: { lang: Lang }) {
+  const t = translations[lang].company;
+
+  return (
+    <section
+      id="about"
+      className="bg-white py-20 lg:py-28 border-b border-[#eeeeee]"
+    >
+      <div className="mx-auto max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20">
+        <div className="mx-auto max-w-[1760px]">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 items-start">
+            <FadeIn className="min-w-0">
+              <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[#999999] mb-3">
+                {t.label}
+              </p>
+              <SectionHeading title={t.heading} />
+              <p className="mt-2 text-[20px] sm:text-[24px] font-semibold text-brand break-keep">
+                {t.headingAccent}
+              </p>
+            </FadeIn>
+
+            <FadeIn delay={0.08} className="lg:col-span-2 min-w-0 space-y-8">
+              <p className="text-black text-[16px] sm:text-[18px] lg:text-[20px] leading-[1.75] font-light break-keep">
+                {t.body}
+              </p>
+              <div className="flex flex-wrap items-center gap-6 sm:gap-10">
+                <CircleCTA href="#contact" label={t.inquiryLink} />
+                <CircleCTA
+                  href="/company"
+                  label={translations[lang].business.more}
+                  isLink
+                />
+              </div>
+            </FadeIn>
+          </div>
+
+          {/* Responsive 5-Stat Grid (zero text overlap on mobile/tablet/desktop) */}
+          <div className="mt-14 lg:mt-20 border-t-2 border-black pt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-8">
+            {t.stats.map((s, i) => (
+              <FadeIn
+                key={s.label}
+                delay={i * 0.04}
+                className="min-w-0 border-b sm:border-b-0 lg:border-r lg:last:border-r-0 border-[#eeeeee] pb-5 sm:pb-0 lg:pr-6"
+              >
+                <p
+                  className="font-light text-black leading-none tracking-tight"
+                  style={{ fontSize: "clamp(26px, 3vw, 46px)" }}
+                >
+                  {s.value}
+                </p>
+                <p className="text-[14px] font-semibold text-black mt-3 break-keep">
+                  {s.label}
+                </p>
+                {s.sub && (
+                  <p className="text-[12px] text-[#999999] mt-1 break-keep">
+                    {s.sub}
+                  </p>
+                )}
+              </FadeIn>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── BUSINESS AREAS (OCI Staggered Interactive Cards) ─── */
 
 const BUSINESS_LINKS = [
   "/business/electronics",
@@ -132,250 +460,465 @@ const BUSINESS_LINKS = [
 
 function BusinessSection({ lang }: { lang: Lang }) {
   const t = translations[lang].business;
+  const [activeIdx, setActiveIdx] = useState<number>(0);
 
   return (
-    <section id="solutions" className="bg-[#F8F9FB] py-20 lg:py-28 border-y border-gray-200/70">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        {/* Header row — Motrex style */}
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-12">
-          <div>
-            <SectionLabel>{t.label}</SectionLabel>
-            <h2
-              className="font-bold text-gray-900 leading-[1.12] tracking-tight"
-              style={{ fontSize: "clamp(30px, 3.8vw, 48px)" }}
-            >
-              {t.heading}
-            </h2>
-          </div>
-          <div className="flex flex-col lg:items-end gap-3">
-            <p className="text-gray-500 text-[14px] max-w-sm lg:text-right leading-relaxed">
-              {t.subtitle}
-            </p>
-            <Link
-              href="/business"
-              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-gray-900 hover:text-red-600 transition-colors group"
-            >
-              <span>{t.more}</span>
-              <ArrowUpRight className="size-4 text-red-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </Link>
-          </div>
-        </div>
-
-        {/* 4-column hairline grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-l border-t border-gray-200 bg-white">
-          {t.areas.map((area, i) => (
-            <Link
-              key={area.label}
-              href={BUSINESS_LINKS[i] ?? "/business"}
-              className="group flex flex-col justify-between p-7 lg:p-8 border-r border-b border-gray-200 hover:bg-[#F8F9FB] transition-colors min-h-[260px]"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-8">
-                  <span className="text-[12px] font-semibold text-gray-400 group-hover:text-red-600 transition-colors tracking-wider tabular-nums">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <ArrowUpRight className="size-4 text-gray-300 group-hover:text-red-600 transition-colors" />
-                </div>
-                <h3 className="text-[19px] font-bold text-gray-900 group-hover:text-red-600 transition-colors leading-snug mb-1.5">
-                  {area.title}
-                </h3>
-                <p className="text-[11px] font-medium tracking-wide text-gray-400 uppercase mb-4">
-                  {area.titleSub}
-                </p>
-              </div>
-              <p className="text-gray-600 text-[13px] leading-relaxed">
-                {area.desc}
+    <section
+      id="solutions"
+      className="bg-white py-20 lg:py-28 border-b border-[#eeeeee]"
+    >
+      <div className="mx-auto max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20">
+        <div className="mx-auto max-w-[1760px]">
+          {/* OCI 3-Column Header */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 items-start">
+            <FadeIn className="min-w-0">
+              <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[#999999] mb-3">
+                {t.label}
               </p>
-            </Link>
-          ))}
+              <SectionHeading title={t.heading} />
+            </FadeIn>
+
+            <FadeIn delay={0.08} className="lg:col-span-2 min-w-0 space-y-6">
+              <p className="text-[16px] sm:text-[18px] lg:text-[20px] leading-[1.7] font-light text-black break-keep">
+                {t.subtitle}
+              </p>
+              <CircleCTA href="/business" label={t.more} isLink />
+            </FadeIn>
+          </div>
+
+          {/* Responsive Staggered Grid (1 col mobile, 2 col tablet, 3 col desktop with OCI offset) */}
+          <div className="mt-12 lg:mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {t.areas.map((area, i) => {
+              const isActive = activeIdx === i;
+              const offsetClass =
+                i === 0
+                  ? "lg:col-start-2"
+                  : i === 1
+                    ? "lg:col-start-3"
+                    : i === 2
+                      ? "lg:col-start-1"
+                      : "lg:col-start-2";
+
+              return (
+                <div
+                  key={area.label}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setActiveIdx(isActive ? -1 : i)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setActiveIdx(isActive ? -1 : i);
+                    }
+                  }}
+                  className={`${offsetClass} min-w-0 min-h-[260px] lg:min-h-[320px] p-7 sm:p-9 flex flex-col justify-between cursor-pointer transition-all duration-300 border ${
+                    isActive
+                      ? "bg-black/90 text-white border-black"
+                      : "bg-[#f7f7f7] text-black border-[#eeeeee] hover:border-black/40"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <span
+                        className={`block text-[12px] font-bold tracking-[0.14em] mb-2 tabular-nums ${
+                          isActive ? "text-brand" : "text-[#999999]"
+                        }`}
+                      >
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <h3
+                        className={`text-[22px] sm:text-[26px] xl:text-[30px] leading-[1.25] tracking-[-0.02em] break-keep ${
+                          isActive
+                            ? "font-semibold text-white"
+                            : "font-light text-black"
+                        }`}
+                      >
+                        {area.title}
+                      </h3>
+                      <p
+                        className={`text-[12px] uppercase tracking-[0.1em] mt-2 ${
+                          isActive ? "text-white/60" : "text-[#999999]"
+                        }`}
+                      >
+                        {area.titleSub}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`w-11 h-11 rounded-full border shrink-0 flex items-center justify-center transition-colors ${
+                        isActive
+                          ? "bg-brand border-brand text-white"
+                          : "border-[#cccccc] text-black"
+                      }`}
+                    >
+                      {isActive ? (
+                        <Minus className="size-4" />
+                      ) : (
+                        <Plus className="size-4" />
+                      )}
+                    </span>
+                  </div>
+
+                  <div className="mt-8 space-y-5">
+                    <p
+                      className={`text-[14px] sm:text-[15px] leading-[1.65] font-light break-keep ${
+                        isActive ? "text-white/85" : "text-[#555555]"
+                      }`}
+                    >
+                      {area.desc}
+                    </p>
+                    <Link
+                      href={BUSINESS_LINKS[i] ?? "/business"}
+                      onClick={(e) => e.stopPropagation()}
+                      className={`inline-flex items-center gap-1.5 text-[13px] font-semibold transition-colors ${
+                        isActive
+                          ? "text-white hover:text-brand"
+                          : "text-black hover:text-brand"
+                      }`}
+                    >
+                      <span>{t.more}</span>
+                      <ArrowUpRight className="size-4" />
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-/* ─── CAPABILITIES — 3-Pillar Architecture ─── */
+/* ─── CAPABILITIES (OCI ESG-Style Interactive Category Tabs) ─── */
 
 function TechnologySection({ lang }: { lang: Lang }) {
   const t = translations[lang].technology;
+  const [tab, setTab] = useState<"acoustic" | "manufacturing" | "certification">(
+    "acoustic"
+  );
 
   const pillars: {
     key: "acoustic" | "manufacturing" | "certification";
-    num: string;
     title: string;
   }[] = [
-    { key: "acoustic", num: "01", title: t.tabs.acoustic },
-    { key: "manufacturing", num: "02", title: t.tabs.manufacturing },
-    { key: "certification", num: "03", title: t.tabs.certification },
+    { key: "acoustic", title: t.tabs.acoustic },
+    { key: "manufacturing", title: t.tabs.manufacturing },
+    { key: "certification", title: t.tabs.certification },
   ];
 
-  return (
-    <section id="capabilities" className="bg-white py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="mb-12">
-          <SectionLabel>{t.label}</SectionLabel>
-          <h2
-            className="font-black text-gray-900 leading-[1.08] tracking-tight"
-            style={{ fontSize: "clamp(30px, 3.8vw, 48px)" }}
-          >
-            {t.heading}
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 border-l border-t border-gray-200">
-          {pillars.map((pillar) => {
-            const items = t.items.filter((c) => c.category === pillar.key);
-            return (
-              <div
-                key={pillar.key}
-                className="border-r border-b border-gray-200 bg-white flex flex-col"
-              >
-                <div className="px-7 py-6 border-b border-gray-200 bg-[#F8F9FB] flex items-baseline justify-between">
-                  <h3 className="text-[17px] font-bold text-gray-900">
-                    {pillar.title}
-                  </h3>
-                  <span className="text-[12px] font-semibold text-gray-400 tabular-nums">
-                    {pillar.num}
-                  </span>
-                </div>
-                <dl className="divide-y divide-gray-100 flex-1">
-                  {items.map((cap) => (
-                    <div key={cap.id} className="px-7 py-5">
-                      <dt className="text-[14px] font-bold text-gray-900 mb-1.5 leading-snug">
-                        {cap.title}
-                      </dt>
-                      <dd className="text-[13px] text-gray-500 leading-relaxed">
-                        {cap.desc}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ─── GLOBAL OPERATIONS ─── */
-
-function GlobalSection({ lang, globalSites }: { lang: Lang; globalSites?: GlobalSiteItem[] | null }) {
-  const t = translations[lang].global;
-  const locations = (globalSites && globalSites.length > 0) ? globalSites : t.locations;
+  const items = t.items.filter((c) => c.category === tab);
 
   return (
-    <section id="operations" className="bg-gray-50 py-20 lg:py-28 border-y border-gray-200/70">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
-          <div>
-            <FadeIn>
-              <SectionLabel>{t.label}</SectionLabel>
-              <h2
-                className="font-black text-gray-900 leading-[1.05] tracking-tight mb-5"
-                style={{ fontSize: "clamp(32px, 4vw, 56px)" }}
-              >
-                {t.heading}
-                <span className="block text-red-600">{t.headingAccent}</span>
-              </h2>
-              <p className="text-gray-600 text-[15px] leading-relaxed mb-8">{t.subtitle}</p>
-            </FadeIn>
+    <section
+      id="capabilities"
+      className="bg-white py-20 lg:py-28 border-b border-[#eeeeee]"
+    >
+      <div className="mx-auto max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20">
+        <div className="mx-auto max-w-[1760px]">
+          <FadeIn>
+            <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[#999999] mb-3">
+              {t.label}
+            </p>
+            <SectionHeading title={t.heading} />
+          </FadeIn>
 
-            <div>
-              {locations.map((loc, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, x: -10 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.04, duration: 0.45 }}
-                  className="flex items-center gap-4 py-3.5 border-b border-gray-200"
+          {/* OCI ESG Split: Col 1 Large Category Tabs, Col 2-3 Capability Cards */}
+          <div className="mt-10 lg:mt-16 grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-12 items-start">
+            <div className="flex flex-wrap lg:flex-col gap-x-6 gap-y-3 pb-6 lg:pb-0 border-b lg:border-b-0 border-[#eeeeee]">
+              {pillars.map((p, idx) => {
+                const active = tab === p.key;
+                return (
+                  <button
+                    key={p.key}
+                    type="button"
+                    onClick={() => setTab(p.key)}
+                    className={`text-left transition-colors flex items-baseline gap-3 ${
+                      active
+                        ? "text-brand font-semibold"
+                        : "text-[#999999] font-light hover:text-black"
+                    }`}
+                    style={{ fontSize: "clamp(20px, 2.2vw, 34px)" }}
+                  >
+                    <span className="text-[13px] font-bold tabular-nums">
+                      0{idx + 1}
+                    </span>
+                    <span className="break-keep">{p.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {items.map((cap, idx) => (
+                <div
+                  key={cap.id}
+                  className="border border-[#eeeeee] bg-[#f7f7f7] p-6 sm:p-8 flex flex-col justify-between min-w-0"
                 >
-                  <div className={`w-2 h-2 rounded-full shrink-0 ${loc.type === "hq" ? "bg-red-600" : "bg-gray-400"}`} />
-                  <span className="text-[13px] font-semibold text-gray-900 flex-1">{loc.city}</span>
-                  <span className="text-[12px] text-gray-500">{loc.role}</span>
-                </motion.div>
+                  <div>
+                    <span className="inline-block text-[12px] font-bold text-brand mb-3 tabular-nums">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="text-[18px] sm:text-[20px] font-semibold text-black mb-3 leading-snug break-keep">
+                      {cap.title}
+                    </h3>
+                    <p className="text-[14px] text-[#555555] leading-[1.7] font-light break-keep">
+                      {cap.desc}
+                    </p>
+                  </div>
+                </div>
               ))}
             </div>
           </div>
-
-          <FadeIn delay={0.1} className="w-full">
-            <FactoryGlobeMap mapHint={t.mapHint} lang={lang} />
-          </FadeIn>
         </div>
       </div>
     </section>
   );
 }
 
-/* ─── PROCESS — Structured 6-Step Manufacturing Architecture ─── */
+/* ─── GLOBAL OPERATIONS (OCI 3-Column Split + FactoryGlobeMap) ─── */
+
+function GlobalSection({
+  lang,
+  globalSites,
+}: {
+  lang: Lang;
+  globalSites?: GlobalSiteItem[] | null;
+}) {
+  const t = translations[lang].global;
+  const locations =
+    globalSites && globalSites.length > 0 ? globalSites : t.locations;
+  const [selectedFactoryId, setSelectedFactoryId] = useState<string | null>(null);
+
+  return (
+    <section
+      id="operations"
+      className="bg-white py-20 lg:py-28 border-b border-[#eeeeee]"
+    >
+      <div className="mx-auto max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20">
+        <div className="mx-auto max-w-[1760px]">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-14 items-start">
+            <div className="min-w-0">
+              <FadeIn>
+                <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[#999999] mb-3">
+                  {t.label}
+                </p>
+                <SectionHeading title={t.heading} />
+                <p className="mt-2 text-[20px] sm:text-[24px] font-semibold text-brand break-keep">
+                  {t.headingAccent}
+                </p>
+                <p className="mt-5 text-[#555555] text-[15px] sm:text-[16px] leading-[1.7] font-light break-keep">
+                  {t.subtitle}
+                </p>
+              </FadeIn>
+
+              {/* Clickable Facility Rows synced with Globe */}
+              <div className="mt-8 border-t border-[#eeeeee] divide-y divide-[#eeeeee]">
+                {locations.map((loc, i) => {
+                  const factoryId = FACTORIES[i]?.id ?? null;
+                  const isSelected =
+                    factoryId !== null && selectedFactoryId === factoryId;
+                  return (
+                    <button
+                      type="button"
+                      key={i}
+                      onClick={() =>
+                        setSelectedFactoryId(isSelected ? null : factoryId)
+                      }
+                      className={`w-full text-left py-3.5 px-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 transition-colors ${
+                        isSelected ? "bg-[#f7f7f7]" : "hover:bg-[#fafafa]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`w-2 h-2 rounded-full shrink-0 ${
+                            isSelected || loc.type === "hq"
+                              ? "bg-brand"
+                              : "bg-black"
+                          }`}
+                        />
+                        <span
+                          className={`text-[14px] font-semibold break-keep ${
+                            isSelected ? "text-brand" : "text-black"
+                          }`}
+                        >
+                          {loc.city}
+                        </span>
+                      </div>
+                      <span className="text-[12px] text-[#666666] sm:text-right pl-4 sm:pl-0 break-keep">
+                        {loc.role}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <FadeIn
+              delay={0.1}
+              className="lg:col-span-2 w-full min-w-0 border border-[#eeeeee] bg-[#f7f7f7] p-3 sm:p-5"
+            >
+              <FactoryGlobeMap
+                mapHint={t.mapHint}
+                lang={lang}
+                selectedFactoryId={selectedFactoryId}
+                onSelectFactory={setSelectedFactoryId}
+              />
+            </FadeIn>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── PROCESS (OCI Split Carousel + Responsive Stepper) ─── */
 
 function ProcessSection({ lang }: { lang: Lang }) {
   const t = translations[lang].process;
+  const [activeIdx, setActiveIdx] = useState(0);
+  const current = t.steps[activeIdx] ?? t.steps[0];
+
+  const handlePrev = () =>
+    setActiveIdx((prev) => (prev === 0 ? t.steps.length - 1 : prev - 1));
+  const handleNext = () =>
+    setActiveIdx((prev) => (prev === t.steps.length - 1 ? 0 : prev + 1));
 
   return (
-    <section id="process" className="bg-white py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-12">
-          <div>
-            <SectionLabel>{t.label}</SectionLabel>
-            <h2
-              className="font-black text-gray-900 leading-[1.08] tracking-tight"
-              style={{ fontSize: "clamp(30px, 3.8vw, 48px)" }}
-            >
-              {t.heading}
-            </h2>
-          </div>
-          <a
-            href="#contact"
-            className="hidden lg:inline-flex items-center gap-2 text-[13px] font-semibold text-gray-700 border border-gray-300 hover:border-gray-900 px-6 py-3 rounded-sm transition-colors"
-          >
-            {t.cta}
-            <ArrowUpRight className="size-4" />
-          </a>
-        </div>
+    <section
+      id="process"
+      className="bg-white py-20 lg:py-28 border-b border-[#eeeeee]"
+    >
+      <div className="mx-auto max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20">
+        <div className="mx-auto max-w-[1760px]">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 items-end">
+            <FadeIn className="min-w-0">
+              <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[#999999] mb-3">
+                {t.label}
+              </p>
+              <SectionHeading title={t.heading} />
+            </FadeIn>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-l border-t border-gray-200">
-          {t.steps.map((step) => (
-            <div
-              key={step.step}
-              className="p-7 lg:p-8 border-r border-b border-gray-200 bg-white flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-baseline justify-between mb-5">
-                  <span className="text-[12px] font-semibold text-gray-400 tracking-wider tabular-nums">
-                    {step.step}
+            <div className="lg:col-span-2 flex flex-wrap items-center justify-between gap-4">
+              <CircleCTA href="#contact" label={t.cta} />
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label="Previous step"
+                  className="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-[#dddddd] flex items-center justify-center text-black hover:bg-brand hover:border-brand hover:text-white transition-colors"
+                >
+                  <ArrowLeft className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="Next step"
+                  className="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-[#dddddd] flex items-center justify-center text-black hover:bg-brand hover:border-brand hover:text-white transition-colors"
+                >
+                  <ArrowRight className="size-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-12 lg:mt-16 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Step Selector */}
+            <div className="divide-y divide-[#eeeeee] border-y border-[#eeeeee]">
+              {t.steps.map((step, idx) => {
+                const active = idx === activeIdx;
+                return (
+                  <button
+                    key={step.step}
+                    type="button"
+                    onClick={() => setActiveIdx(idx)}
+                    className={`w-full py-4 px-3 flex items-center justify-between gap-3 text-left transition-colors ${
+                      active ? "bg-[#f7f7f7]" : "hover:bg-[#fafafa]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <span
+                        className={`text-[13px] font-bold tabular-nums shrink-0 ${
+                          active ? "text-brand" : "text-[#999999]"
+                        }`}
+                      >
+                        {step.step}
+                      </span>
+                      <span
+                        className={`text-[15px] break-keep ${
+                          active
+                            ? "font-semibold text-black"
+                            : "font-light text-[#666666]"
+                        }`}
+                      >
+                        {step.title}
+                      </span>
+                    </div>
+                    {active && <span className="w-2 h-2 bg-brand shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Split Detail Card */}
+            <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-12 border border-[#eeeeee] min-h-[320px]">
+              <div className="md:col-span-5 bg-[#0b0d12] text-white p-7 sm:p-9 flex flex-col justify-between">
+                <div className="flex items-center justify-between">
+                  <span className="text-[12px] font-semibold tracking-[0.15em] uppercase text-white/60">
+                    STEP {current.step} / 0{t.steps.length}
                   </span>
-                  <span className="text-[11px] font-medium tracking-wider uppercase text-gray-400">
-                    {step.titleEn}
-                  </span>
+                  <span className="w-3 h-3 bg-brand -skew-x-[20deg]" />
                 </div>
-                <h3 className="text-[18px] font-bold text-gray-900 mb-2 leading-snug">
-                  {step.title}
-                </h3>
-                <p className="text-[13px] font-medium text-gray-700 mb-3 leading-relaxed">
-                  {step.body}
+                <p className="text-[64px] sm:text-[84px] font-light leading-none tracking-tight my-6">
+                  {current.step}
+                </p>
+                <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand">
+                  {current.titleEn}
                 </p>
               </div>
-              <p className="text-[12px] text-gray-500 leading-relaxed pt-4 border-t border-gray-100">
-                {step.detail}
-              </p>
+
+              <div className="md:col-span-7 bg-white p-7 sm:p-10 flex flex-col justify-between">
+                <div>
+                  <h3 className="text-[24px] sm:text-[30px] font-semibold text-black leading-[1.3] tracking-[-0.02em] break-keep">
+                    {current.title}
+                  </h3>
+                  <p className="mt-5 text-[15px] sm:text-[17px] leading-[1.7] font-normal text-black break-keep">
+                    {current.body}
+                  </p>
+                  <p className="mt-4 text-[14px] leading-[1.7] font-light text-[#666666] break-keep">
+                    {current.detail}
+                  </p>
+                </div>
+                <div className="mt-8 pt-5 border-t border-[#eeeeee]">
+                  <a
+                    href="#contact"
+                    className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-black hover:text-brand transition-colors"
+                  >
+                    <span>{t.cta}</span>
+                    <ArrowUpRight className="size-4" />
+                  </a>
+                </div>
+              </div>
             </div>
-          ))}
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-/* ─── CLIENTS ─── */
+/* ─── CLIENTS (OCI IR 3-Column Dashboard + Real Client Logos) ─── */
 
 const CLIENT_PARTNERS = [
   { name: "SAMSUNG", img: "/images/clients/samsung.png", width: 168, height: 30 },
   { name: "DENON", img: "/images/clients/denon.png", width: 144, height: 34 },
   { name: "YAMAHA", img: "/images/clients/yamaha.png", width: 148, height: 37 },
-  { name: "Linkplay Technology Inc.", img: "/images/clients/linkplay.png", width: 176, height: 36 },
+  {
+    name: "Linkplay Technology Inc.",
+    img: "/images/clients/linkplay.png",
+    width: 176,
+    height: 36,
+  },
 ];
 
 function ClientsSection({
@@ -413,67 +956,64 @@ function ClientsSection({
         height: c.height,
       }));
 
-  // Repeat items enough times inside each half-track so even ultrawide screens stay full
   const halfTrack = [...baseItems, ...baseItems, ...baseItems];
 
-  function renderLogo(item: (typeof baseItems)[0]) {
-    if (item.img) {
-      return (
-        <Image
-          src={item.img}
-          alt={item.name}
-          width={item.width}
-          height={item.height}
-          className="h-8 sm:h-9 w-auto object-contain select-none"
-        />
-      );
-    }
-    return (
-      <span className="text-[16px] sm:text-[18px] font-bold tracking-[0.12em] text-gray-600 whitespace-nowrap select-none">
-        {item.name}
-      </span>
-    );
-  }
-
   return (
-    <section id="clients" className="bg-gray-50 py-20 lg:py-28 border-y border-gray-200/70">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 mb-14 items-end">
-          <div className="lg:col-span-6">
-            <SectionLabel>{t.label}</SectionLabel>
-            <h2
-              className="font-black text-gray-900 leading-[1.14] tracking-tight break-keep"
-              style={{ fontSize: "clamp(28px, 3.2vw, 44px)" }}
-            >
-              {t.heading}
-              <span className="block text-red-600 mt-1">{t.headingAccent}</span>
-            </h2>
-          </div>
-          <div className="lg:col-span-6">
-            <p className="text-gray-600 text-[15px] leading-relaxed mb-8 break-keep">
-              {t.subtitle}
-            </p>
-            <div className="grid grid-cols-3 gap-6">
-              {t.stats.map((item) => (
-                <div key={item.label} className="border-t-2 border-red-600 pt-4">
-                  <p className="text-[24px] sm:text-[28px] font-black text-gray-900 whitespace-nowrap">{item.value}</p>
-                  <p className="text-[11px] text-gray-500 mt-1 break-keep">{item.label}</p>
-                </div>
-              ))}
+    <section
+      id="clients"
+      className="bg-white py-20 lg:py-28 border-b border-[#eeeeee]"
+    >
+      <div className="mx-auto max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20">
+        <div className="mx-auto max-w-[1760px]">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 items-start">
+            <FadeIn className="min-w-0">
+              <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[#999999] mb-3">
+                {t.label}
+              </p>
+              <SectionHeading title={t.heading} />
+              <p className="mt-2 text-[18px] sm:text-[22px] font-semibold text-brand break-keep">
+                {t.headingAccent}
+              </p>
+            </FadeIn>
+
+            <div className="lg:col-span-2 space-y-8 min-w-0">
+              <p className="text-[16px] sm:text-[18px] leading-[1.7] font-light text-black break-keep">
+                {t.subtitle}
+              </p>
+
+              {/* 3 Key Partner Stats */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                {t.stats.map((item) => (
+                  <div
+                    key={item.label}
+                    className="border-t-2 border-black pt-4 min-w-0"
+                  >
+                    <p
+                      className="font-light text-black leading-none"
+                      style={{ fontSize: "clamp(26px, 2.8vw, 40px)" }}
+                    >
+                      {item.value}
+                    </p>
+                    <p className="text-[13px] text-[#666666] mt-2 break-keep">
+                      {item.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Full-width continuous CI logo marquee */}
-      <div className="relative bg-white border-y border-gray-200 overflow-hidden py-8 sm:py-10">
+      {/* Full-width Continuous Client Logo Marquee */}
+      <div className="mt-14 relative bg-[#f7f7f7] border-y border-[#eeeeee] overflow-hidden py-8 sm:py-10">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-white to-transparent z-10"
+          className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-24 bg-gradient-to-r from-[#f7f7f7] to-transparent z-10"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-white to-transparent z-10"
+          className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-24 bg-gradient-to-l from-[#f7f7f7] to-transparent z-10"
         />
 
         <div className="animate-client-marquee items-center">
@@ -482,9 +1022,21 @@ function ClientsSection({
               {halfTrack.map((c, idx) => (
                 <div
                   key={`${loopIdx}-${c.key}-${idx}`}
-                  className="flex items-center justify-center px-10 sm:px-14 lg:px-16 shrink-0"
+                  className="flex items-center justify-center px-8 sm:px-14 shrink-0"
                 >
-                  {renderLogo(c)}
+                  {c.img ? (
+                    <Image
+                      src={c.img}
+                      alt={c.name}
+                      width={c.width}
+                      height={c.height}
+                      className="h-7 sm:h-9 w-auto object-contain select-none"
+                    />
+                  ) : (
+                    <span className="text-[16px] font-bold tracking-[0.12em] text-black whitespace-nowrap">
+                      {c.name}
+                    </span>
+                  )}
                 </div>
               ))}
             </div>
@@ -495,20 +1047,36 @@ function ClientsSection({
   );
 }
 
+/* ─── CONTACT (OCI Section 7 Cards + Sharp Inquiry Form) ─── */
 
-/* ─── CONTACT ─── */
-
-function FormField({ label, id, type = "text", placeholder, required }: {
-  label: string; id: string; type?: string; placeholder?: string; required?: boolean;
+function FormField({
+  label,
+  id,
+  type = "text",
+  placeholder,
+  required,
+}: {
+  label: string;
+  id: string;
+  type?: string;
+  placeholder?: string;
+  required?: boolean;
 }) {
   return (
-    <div>
-      <label htmlFor={id} className="block text-gray-600 text-[11px] font-semibold tracking-wider uppercase mb-2">
+    <div className="min-w-0">
+      <label
+        htmlFor={id}
+        className="block text-black text-[12px] font-semibold mb-2"
+      >
         {label}
       </label>
       <input
-        id={id} name={id} type={type} placeholder={placeholder} required={required}
-        className="w-full bg-gray-50 border border-gray-200 rounded-sm text-gray-900 text-[13px] px-4 py-3 focus:outline-none focus:border-red-600 focus:bg-white transition-colors placeholder:text-gray-400"
+        id={id}
+        name={id}
+        type={type}
+        placeholder={placeholder}
+        required={required}
+        className="w-full h-11 bg-white border border-[#dddddd] text-black text-[14px] px-4 focus:outline-none focus:border-black transition-colors placeholder:text-[#999999]"
       />
     </div>
   );
@@ -521,380 +1089,401 @@ function ContactSection({ lang }: { lang: Lang }) {
 
   return (
     <section id="contact" className="bg-white py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="grid lg:grid-cols-2 gap-14 lg:gap-20 items-start">
-          {/* Left */}
-          <div>
-            <FadeIn>
-              <SectionLabel>{t.label}</SectionLabel>
-              <h2
-                className="font-black text-gray-900 leading-[1.08] tracking-tight mb-5"
-                style={{ fontSize: "clamp(32px, 4vw, 52px)" }}
-              >
-                {t.heading}
-                <span className="block text-red-600">{t.headingAccent}</span>
-                {t.headingEnd && <span className="block text-gray-900">{t.headingEnd}</span>}
-              </h2>
-              <p className="text-gray-600 text-[15px] leading-relaxed mb-8">{t.subtitle}</p>
-            </FadeIn>
+      <div className="mx-auto max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20">
+        <div className="mx-auto max-w-[1760px]">
+          <FadeIn>
+            <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[#999999] mb-3">
+              {t.label}
+            </p>
+            <SectionHeading title={`${t.heading} ${t.headingAccent}`} />
+          </FadeIn>
 
-            <FadeIn delay={0.1} className="space-y-4 mb-8">
-              <div className="flex items-center gap-3 text-gray-600">
-                <span className="text-red-600 shrink-0"><Mail className="size-4" /></span>
-                <span className="text-[13px]">odm_sales@bumjin.net</span>
+          {/* OCI 3-Column Equal Inquiry Cards */}
+          <div className="mt-10 lg:mt-14 grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-8">
+            <a
+              href="mailto:odm_sales@bumjin.net"
+              className="group border border-[#eeeeee] p-7 flex items-center justify-between gap-4 hover:border-brand transition-colors min-w-0"
+            >
+              <div className="min-w-0">
+                <h3 className="text-[18px] font-semibold text-black group-hover:text-brand mb-2">
+                  {lang === "ko" ? "비즈니스 이메일" : "Business Inquiry"}
+                </h3>
+                <p className="text-[14px] text-[#666666] break-all">
+                  odm_sales@bumjin.net
+                </p>
               </div>
-              <div className="flex items-start gap-3 text-gray-600">
-                <span className="text-red-600 shrink-0 mt-0.5"><Phone className="size-4" /></span>
-                <div className="text-[13px] space-y-1">
+              <div className="w-14 h-14 shrink-0 bg-[#f7f7f7] group-hover:bg-brand-tint flex items-center justify-center transition-colors">
+                <Mail className="size-6 text-brand stroke-[1.5]" />
+              </div>
+            </a>
+
+            <div className="border border-[#eeeeee] p-7 flex items-center justify-between gap-4 min-w-0">
+              <div className="min-w-0">
+                <h3 className="text-[18px] font-semibold text-black mb-2">
+                  {lang === "ko" ? "대표전화" : "Direct Phone"}
+                </h3>
+                <div className="text-[13px] text-[#666666] space-y-1">
                   {t.phones.map((p) => (
-                    <p key={p.dept}>
-                      <span className="text-gray-400 w-12 inline-block">{p.dept}</span> {p.num}
+                    <p key={p.dept} className="break-keep">
+                      <span className="text-[#999999] mr-2">{p.dept}</span>
+                      {p.num}
                     </p>
                   ))}
                 </div>
               </div>
-              <div className="flex items-center gap-3 text-gray-600">
-                <span className="text-red-600 shrink-0"><MapPin className="size-4" /></span>
-                <span className="text-[13px]">{t.address}</span>
+              <div className="w-14 h-14 shrink-0 bg-[#f7f7f7] flex items-center justify-center">
+                <Phone className="size-6 text-brand stroke-[1.5]" />
               </div>
-            </FadeIn>
-
-            {/* Download buttons */}
-            <FadeIn delay={0.12} className="flex flex-col sm:flex-row gap-3 mb-8">
-              <a
-                href="https://drive.google.com/file/d/1AgTHbT-8cOA8aY0oUcxPmB6OSDs0g3Fw/view?usp=sharing"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-gray-300 rounded-sm text-gray-700 text-[13px] font-semibold hover:border-red-600 hover:text-red-600 transition-colors"
-              >
-                <Download className="size-3.5 shrink-0" />
-                Brochure Download
-              </a>
-              <a
-                href="https://drive.google.com/file/d/1OMeKEWeAUa3uC3UYUXJz3uirCXcg57UE/view?usp=sharing"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-gray-300 rounded-sm text-gray-700 text-[13px] font-semibold hover:border-red-600 hover:text-red-600 transition-colors"
-              >
-                <Download className="size-3.5 shrink-0" />
-                CES2025 Catalogue
-              </a>
-            </FadeIn>
-
-            <FadeIn delay={0.15}>
-              <div className="p-5 border border-red-100 bg-red-50/70 rounded-sm">
-                <p className="text-[10px] text-red-600 font-bold tracking-[0.2em] uppercase mb-2">NDA Policy</p>
-                <p className="text-gray-600 text-[13px] leading-relaxed">{t.ndaBox}</p>
-              </div>
-            </FadeIn>
-          </div>
-
-          {/* Right: form */}
-          <FadeIn delay={0.15}>
-            {submitted ? (
-              <div className="flex flex-col items-center justify-center text-center py-24 border border-gray-200 rounded-sm">
-                <div className="w-14 h-14 rounded-sm border border-red-200 bg-red-50 flex items-center justify-center mb-6">
-                  <BadgeCheck className="size-6 text-red-600" />
-                </div>
-                <h3 className="text-2xl font-black text-gray-900 mb-3">{t.form.successTitle}</h3>
-                <p className="text-gray-500 text-[13px] leading-relaxed max-w-xs">{t.form.successBody}</p>
-              </div>
-            ) : (
-              <form onSubmit={(e) => { e.preventDefault(); setSubmitted(true); }} className="space-y-5 bg-white border border-gray-200 rounded-sm p-6 lg:p-8">
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <FormField label={t.form.firstName} id="fname" placeholder={t.form.firstNamePlaceholder} required />
-                  <FormField label={t.form.lastName} id="lname" placeholder={t.form.lastNamePlaceholder} required />
-                </div>
-                <FormField label={t.form.company} id="company" placeholder={lang === "ko" ? "(주)파트너사" : "Company Name"} required />
-                <FormField label={t.form.email} id="email" type="email" placeholder="example@company.com" required />
-                <FormField label={t.form.phone} id="phone" type="tel" placeholder="+82 10 1234 5678" />
-
-                <div>
-                  <label className="block text-gray-600 text-[11px] font-semibold tracking-wider uppercase mb-2">
-                    {t.form.category}
-                  </label>
-                  <select className="w-full bg-gray-50 border border-gray-200 rounded-sm text-gray-700 text-[13px] px-4 py-3 focus:outline-none focus:border-red-600 focus:bg-white transition-colors" required>
-                    <option value="">{t.form.categoryPlaceholder}</option>
-                    <option value="electronics">
-                      {lang === "ko" ? "전자부문 (사운드바 · 스피커 ODM/OEM)" : "Electronics (Audio ODM/OEM)"}
-                    </option>
-                    <option value="molding">
-                      {lang === "ko" ? "금형 · 성형부문 (정밀금형 · 사출성형)" : "Mold & Molding"}
-                    </option>
-                    <option value="rnd">
-                      {lang === "ko" ? "자사브랜드 · R&D 협력" : "Own Brand & R&D"}
-                    </option>
-                    <option value="startup">
-                      {lang === "ko" ? "스타트업부문 (개발·양산 지원)" : "Startup Support"}
-                    </option>
-                    <option value="other">
-                      {lang === "ko" ? "기타 일반문의" : "General Inquiry"}
-                    </option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-gray-600 text-[11px] font-semibold tracking-wider uppercase mb-2">
-                    {t.form.brief}
-                  </label>
-                  <textarea
-                    rows={4}
-                    placeholder={t.form.briefPlaceholder}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-sm text-gray-900 text-[13px] px-4 py-3 focus:outline-none focus:border-red-600 focus:bg-white transition-colors resize-none placeholder:text-gray-400"
-                    required
-                  />
-                </div>
-
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <div className="relative mt-0.5 shrink-0">
-                    <input type="checkbox" checked={ndaAccepted} onChange={(e) => setNdaAccepted(e.target.checked)} className="peer sr-only" required />
-                    <div className="w-4 h-4 rounded-sm border border-gray-300 bg-white peer-checked:border-red-600 peer-checked:bg-red-50 transition-colors" />
-                    {ndaAccepted && (
-                      <svg className="absolute inset-0 m-auto w-2.5 h-2.5 text-red-600" viewBox="0 0 12 12" fill="none">
-                        <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    )}
-                  </div>
-                  <span className="text-gray-500 text-[12px] leading-relaxed">{t.form.ndaCheck}</span>
-                </label>
-
-                <button type="submit" className="w-full inline-flex items-center justify-center gap-2 text-[13px] font-bold text-white bg-red-600 hover:bg-red-700 py-4 rounded-sm transition-colors">
-                  {t.form.submit}
-                  <ChevronRight className="size-4" />
-                </button>
-              </form>
-            )}
-          </FadeIn>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ─── FOOTER ─── */
-
-function Footer({ lang }: { lang: Lang }) {
-  const t = translations[lang].footer;
-  const nav = translations[lang].nav;
-  const biz = translations[lang].business.areas;
-
-  return (
-    <footer className="bg-charcoal py-14">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
-          <div className="lg:col-span-2">
-            <div className="mb-5">
-              <Image
-                src="/bumjin-logo-dark.png"
-                alt="Bumjin Electronics"
-                width={140}
-                height={42}
-                className="h-8 w-auto object-contain"
-              />
             </div>
-            <p className="text-gray-400 text-[13px] leading-relaxed max-w-xs mb-5">{t.desc}</p>
-            <a href="https://bumjin.career.greetinghr.com/ko/home" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-red-400 text-[13px] hover:text-red-300 transition-colors">
-              {t.careers}
-              <ExternalLink className="size-3" />
-            </a>
-          </div>
 
-          <div>
-            <p className="text-white/80 text-[10px] font-bold tracking-[0.25em] uppercase mb-5">{t.solutions}</p>
-            <ul className="space-y-3">
-              {biz.map((area, i) => (
-                <li key={area.label}>
-                  <Link href={BUSINESS_LINKS[i] ?? "/business"} className="text-gray-400 text-[13px] hover:text-white transition-colors">
-                    {area.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <p className="text-white/80 text-[10px] font-bold tracking-[0.25em] uppercase mb-5">{t.company}</p>
-            <ul className="space-y-3">
-              {[
-                { label: nav.company, href: "/company" },
-                { label: nav.global, href: "#operations" },
-                { label: nav.clients, href: "#clients" },
-                { label: nav.contact, href: "#contact" },
-                { label: t.careers, href: "https://bumjin.career.greetinghr.com/ko/home", ext: true },
-              ].map((item) => (
-                <li key={item.label}>
-                  <a href={item.href} target={item.ext ? "_blank" : undefined} rel={item.ext ? "noopener noreferrer" : undefined} className="text-gray-400 text-[13px] hover:text-white transition-colors inline-flex items-center gap-1">
-                    {item.label}
-                    {item.ext && <ExternalLink className="size-3" />}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* Affiliates & Family Site strip (Motrex + BUMJIN.html) */}
-        <div className="pt-8 pb-6 border-t border-white/10 grid lg:grid-cols-[1fr_auto] gap-6 items-start">
-          <div className="grid sm:grid-cols-3 gap-4 text-[12px] text-gray-400">
-            <div>
-              <p className="text-white/90 font-semibold mb-1">
-                {lang === "ko" ? "범진전자(주)" : "Bumjin Electronics Co., Ltd."}
-              </p>
-              <p className="text-gray-500 text-[11px] leading-relaxed">
-                {lang === "ko"
-                  ? "경기도 수원시 권선구 산업로 155번길 217(고색동)"
-                  : "217, Saneop-ro 155beon-gil, Suwon-si"}
-                <br />
-                TEL. 031-493-9415
-              </p>
-            </div>
-            <div>
-              <p className="text-white/90 font-semibold mb-1">
-                {lang === "ko" ? "범진아이엔디(주)" : "Bumjin I&D Co., Ltd."}
-              </p>
-              <p className="text-gray-500 text-[11px] leading-relaxed">
-                {lang === "ko"
-                  ? "경기도 수원시 권선구 산업로 174-14 (고색동)"
-                  : "174-14, Saneop-ro, Gwonseon-gu, Suwon-si"}
-                <br />
-                TEL. 031-676-1461
-              </p>
-            </div>
-            <div>
-              <p className="text-white/90 font-semibold mb-1">
-                {lang === "ko" ? "범진시엔엘(주)" : "Bumjin C&L Co., Ltd."}
-              </p>
-              <p className="text-gray-500 text-[11px] leading-relaxed">
-                {lang === "ko"
-                  ? "경기도 수원시 권선구 산업로 155번길 217(고색동)"
-                  : "217, Saneop-ro 155beon-gil, Suwon-si"}
-                <br />
-                TEL. 031-493-9415
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4 lg:justify-end">
-            <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-gray-500">
-              Family Site
-            </span>
-            <Link href="/company#affiliate-0" className="text-[12px] text-gray-400 hover:text-white transition-colors">
-              {lang === "ko" ? "범진전자" : "Bumjin Electronics"}
-            </Link>
-            <Link href="/company#affiliate-1" className="text-[12px] text-gray-400 hover:text-white transition-colors">
-              {lang === "ko" ? "범진IND" : "Bumjin I&D"}
-            </Link>
-            <Link href="/company#affiliate-2" className="text-[12px] text-gray-400 hover:text-white transition-colors">
-              {lang === "ko" ? "범진C&L" : "Bumjin C&L"}
-            </Link>
-            <a
-              href="http://grw.bumjin.net"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[12px] text-gray-400 hover:text-white transition-colors"
-            >
-              <span>Groupware</span>
-              <ExternalLink className="size-3" />
-            </a>
             <a
               href="https://bumjin.career.greetinghr.com/ko/home"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[12px] text-red-400 hover:text-red-300 transition-colors"
+              className="group border border-[#eeeeee] p-7 flex items-center justify-between gap-4 hover:border-brand transition-colors min-w-0"
             >
-              <span>Bumjin Recruit</span>
-              <ExternalLink className="size-3" />
+              <div className="min-w-0">
+                <h3 className="text-[18px] font-semibold text-black group-hover:text-brand mb-2">
+                  {lang === "ko" ? "인재채용 안내" : "Careers"}
+                </h3>
+                <p className="text-[14px] text-[#666666] break-keep">
+                  {t.address}
+                </p>
+              </div>
+              <div className="w-14 h-14 shrink-0 bg-[#f7f7f7] group-hover:bg-brand-tint flex items-center justify-center transition-colors">
+                <ExternalLink className="size-6 text-brand stroke-[1.5]" />
+              </div>
             </a>
           </div>
-        </div>
 
-        <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-gray-500 text-[11px]">© {new Date().getFullYear()} {t.copyright}</p>
-          <p className="text-gray-500 text-[10px] tracking-[0.25em] uppercase">{t.tagline}</p>
-        </div>
-      </div>
-    </footer>
-  );
-}
+          {/* 3-Column Split: NDA + Downloads Left, Form Right */}
+          <div className="mt-14 pt-14 border-t border-[#eeeeee] grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-14">
+            <div className="space-y-6 min-w-0">
+              <p className="text-[15px] sm:text-[16px] leading-[1.7] font-light text-[#333333] break-keep">
+                {t.subtitle}
+              </p>
 
-/* ─── HERO VIDEO — Clean Full-Bleed Corporate Hero ─── */
+              <div className="flex flex-col gap-2.5">
+                <a
+                  href="https://drive.google.com/file/d/1AgTHbT-8cOA8aY0oUcxPmB6OSDs0g3Fw/view?usp=sharing"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-between px-5 py-3.5 bg-[#f7f7f7] border border-[#eeeeee] text-black text-[13px] font-semibold hover:bg-brand hover:text-white hover:border-brand transition-colors"
+                >
+                  <span>Brochure Download</span>
+                  <Download className="size-4 shrink-0" />
+                </a>
+                <a
+                  href="https://drive.google.com/file/d/1OMeKEWeAUa3uC3UYUXJz3uirCXcg57UE/view?usp=sharing"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-between px-5 py-3.5 bg-[#f7f7f7] border border-[#eeeeee] text-black text-[13px] font-semibold hover:bg-brand hover:text-white hover:border-brand transition-colors"
+                >
+                  <span>CES2025 Catalogue</span>
+                  <Download className="size-4 shrink-0" />
+                </a>
+              </div>
 
-const HERO_COPY: Record<Lang, { tag: string; headline: string; body: string }> = {
-  ko: {
-    tag: "Since 1991 — BUMJIN",
-    headline: "고객과 범진人의 동행으로\n미래를 여는 제조 파트너",
-    body: "1991년 창립 이래 전자(사운드바·스피커 ODM/OEM)부터 정밀 금형·사출, R&D, 스타트업 완제품 양산까지 원스톱 제조 솔루션을 제공합니다.",
-  },
-  en: {
-    tag: "Since 1991 — BUMJIN",
-    headline: "Your One-Stop\nManufacturing Partner",
-    body: "Since 1991, Bumjin delivers vertically integrated manufacturing — from audio electronics ODM/OEM and precision molding to R&D and startup mass production.",
-  },
-  zh: {
-    tag: "1991年创立 — 范振 (BUMJIN)",
-    headline: "与客户及范振人同行\n共创未来的制造伙伴",
-    body: "自1991年创立以来，范振提供涵盖音响电子ODM/OEM、精密模具与注塑、研发及初创产品量产的一站式全球制造服务。",
-  },
-  ja: {
-    tag: "1991年創業 — 範珍 (BUMJIN)",
-    headline: "顧客と範珍人の同行で\n未来を拓く製造パートナー",
-    body: "1991年の創業以来、音響電子ODM/OEMから精密金型・射出成形、研究開発・スタートアップ製品量産までワンストップ製造ソリューションを提供します。",
-  },
-};
+              <div className="p-6 border border-[#eeeeee] bg-[#f7f7f7]">
+                <p className="text-[11px] text-brand font-bold tracking-[0.18em] uppercase mb-2">
+                  NDA POLICY
+                </p>
+                <p className="text-[#555555] text-[13px] leading-[1.7] break-keep">
+                  {t.ndaBox}
+                </p>
+              </div>
+            </div>
 
-function HeroVideo({ lang }: { lang: Lang }) {
-  const c = HERO_COPY[lang];
-  const heroT = translations[lang].hero;
+            <div className="lg:col-span-2 min-w-0">
+              {submitted ? (
+                <div className="flex flex-col items-center justify-center text-center py-20 px-6 border border-[#eeeeee] bg-[#f7f7f7]">
+                  <div className="w-14 h-14 rounded-full bg-brand text-white flex items-center justify-center mb-5">
+                    <BadgeCheck className="size-7" />
+                  </div>
+                  <h3 className="text-[24px] font-semibold text-black mb-2">
+                    {t.form.successTitle}
+                  </h3>
+                  <p className="text-[#555555] text-[14px] leading-relaxed max-w-sm">
+                    {t.form.successBody}
+                  </p>
+                </div>
+              ) : (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setSubmitted(true);
+                  }}
+                  className="space-y-5 bg-white border border-[#eeeeee] p-6 sm:p-9"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormField
+                      label={t.form.firstName}
+                      id="fname"
+                      placeholder={t.form.firstNamePlaceholder}
+                      required
+                    />
+                    <FormField
+                      label={t.form.lastName}
+                      id="lname"
+                      placeholder={t.form.lastNamePlaceholder}
+                      required
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormField
+                      label={t.form.company}
+                      id="company"
+                      placeholder={lang === "ko" ? "(주)파트너사" : "Company Name"}
+                      required
+                    />
+                    <FormField
+                      label={t.form.email}
+                      id="email"
+                      type="email"
+                      placeholder="example@company.com"
+                      required
+                    />
+                  </div>
+                  <FormField
+                    label={t.form.phone}
+                    id="phone"
+                    type="tel"
+                    placeholder="+82 10 1234 5678"
+                  />
 
-  return (
-    <section className="relative min-h-[84vh] lg:min-h-[90vh] pt-16 flex items-center bg-gray-950 overflow-hidden">
-      {/* Background Video */}
-      <video
-        src="/Bumjin_Web_video_720p.mp4"
-        autoPlay
-        muted
-        loop
-        playsInline
-        className="absolute inset-0 w-full h-full object-cover"
-      />
+                  <div>
+                    <label
+                      htmlFor="category"
+                      className="block text-black text-[12px] font-semibold mb-2"
+                    >
+                      {t.form.category}
+                    </label>
+                    <select
+                      id="category"
+                      className="w-full h-11 bg-white border border-[#dddddd] text-black text-[14px] px-4 focus:outline-none focus:border-black transition-colors"
+                      required
+                    >
+                      <option value="">{t.form.categoryPlaceholder}</option>
+                      <option value="electronics">
+                        {lang === "ko"
+                          ? "전자부문 (사운드바 · 스피커 ODM/OEM)"
+                          : "Electronics (Audio ODM/OEM)"}
+                      </option>
+                      <option value="molding">
+                        {lang === "ko"
+                          ? "금형 · 성형부문 (정밀금형 · 사출성형)"
+                          : "Mold & Molding"}
+                      </option>
+                      <option value="rnd">
+                        {lang === "ko"
+                          ? "자사브랜드 · R&D 협력"
+                          : "Own Brand & R&D"}
+                      </option>
+                      <option value="startup">
+                        {lang === "ko"
+                          ? "스타트업부문 (개발·양산 지원)"
+                          : "Startup Support"}
+                      </option>
+                      <option value="other">
+                        {lang === "ko" ? "기타 일반문의" : "General Inquiry"}
+                      </option>
+                    </select>
+                  </div>
 
-      {/* Directional contrast overlay */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/30" />
+                  <div>
+                    <label
+                      htmlFor="brief"
+                      className="block text-black text-[12px] font-semibold mb-2"
+                    >
+                      {t.form.brief}
+                    </label>
+                    <textarea
+                      id="brief"
+                      rows={4}
+                      placeholder={t.form.briefPlaceholder}
+                      className="w-full bg-white border border-[#dddddd] text-black text-[14px] p-4 focus:outline-none focus:border-black transition-colors resize-none placeholder:text-[#999999]"
+                      required
+                    />
+                  </div>
 
-      {/* Main content */}
-      <div className="relative z-10 py-16 lg:py-24 w-full">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10 w-full">
-          <p className="inline-flex items-center gap-2.5 text-[12px] font-medium tracking-[0.16em] uppercase text-white/75 mb-5">
-            <span aria-hidden="true" className="w-4 h-[2px] bg-red-600 inline-block" />
-            <span>{c.tag}</span>
-          </p>
-          <h1
-            className="font-black text-white leading-[1.08] tracking-tight mb-6 whitespace-pre-line max-w-4xl"
-            style={{ fontSize: "clamp(36px, 5vw, 68px)" }}
-          >
-            {c.headline}
-          </h1>
-          <p className="text-white/80 text-[15px] lg:text-[17px] leading-relaxed max-w-xl mb-9">
-            {c.body}
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <a
-              href="#contact"
-              className="text-[13px] font-bold text-white bg-red-600 hover:bg-red-700 px-7 py-3.5 rounded-sm transition-colors inline-flex items-center gap-2"
-            >
-              {heroT.cta1}
-              <ArrowUpRight className="size-4" />
-            </a>
-            <Link
-              href="/business"
-              className="text-[13px] font-semibold text-white border border-white/35 hover:border-white hover:bg-white/10 px-7 py-3.5 rounded-sm transition-colors inline-flex items-center"
-            >
-              {heroT.cta2}
-            </Link>
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={ndaAccepted}
+                      onChange={(e) => setNdaAccepted(e.target.checked)}
+                      required
+                      className="mt-1 w-4 h-4 accent-brand shrink-0"
+                    />
+                    <span className="text-[#555555] text-[13px] leading-relaxed break-keep">
+                      {t.form.ndaCheck}
+                    </span>
+                  </label>
+
+                  <button
+                    type="submit"
+                    className="w-full inline-flex items-center justify-center gap-2 text-[14px] font-semibold text-white bg-brand hover:bg-brand-hover py-4 transition-colors"
+                  >
+                    <span>{t.form.submit}</span>
+                    <ChevronRight className="size-4" />
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+/* ─── FOOTER (OCI White Editorial Footer + Original Bumjin Icon) ─── */
+
+function Footer({ lang }: { lang: Lang }) {
+  const t = translations[lang].footer;
+  const [familyOpen, setFamilyOpen] = useState(false);
+
+  return (
+    <footer className="bg-white border-t border-[#eeeeee]">
+      <div className="mx-auto max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20 py-10 lg:py-12">
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
+          {/* Left: Original Bumjin Icon + Affiliate Info */}
+          <div className="flex flex-col md:flex-row md:items-start gap-6 md:gap-12 min-w-0">
+            <Link href="/" className="shrink-0">
+              <Image
+                src="/bumjin%20icon.jpg"
+                alt="Bumjin Electronics"
+                width={150}
+                height={44}
+                className="h-9 w-auto object-contain"
+              />
+            </Link>
+
+            <div className="space-y-4 text-[13px] text-[#666666] min-w-0">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <p className="text-black font-semibold mb-1">
+                    {lang === "ko"
+                      ? "범진전자(주)"
+                      : "Bumjin Electronics Co., Ltd."}
+                  </p>
+                  <p className="text-[12px] leading-relaxed break-keep">
+                    {lang === "ko"
+                      ? "경기도 수원시 권선구 산업로 155번길 217(고색동)"
+                      : "217, Saneop-ro 155beon-gil, Suwon-si"}
+                    <br />
+                    TEL. 031-493-9415
+                  </p>
+                </div>
+                <div>
+                  <p className="text-black font-semibold mb-1">
+                    {lang === "ko" ? "범진아이엔디(주)" : "Bumjin I&D Co., Ltd."}
+                  </p>
+                  <p className="text-[12px] leading-relaxed break-keep">
+                    {lang === "ko"
+                      ? "경기도 수원시 권선구 산업로 174-14 (고색동)"
+                      : "174-14, Saneop-ro, Gwonseon-gu, Suwon-si"}
+                    <br />
+                    TEL. 031-676-1461
+                  </p>
+                </div>
+                <div>
+                  <p className="text-black font-semibold mb-1">
+                    {lang === "ko" ? "범진시엔엘(주)" : "Bumjin C&L Co., Ltd."}
+                  </p>
+                  <p className="text-[12px] leading-relaxed break-keep">
+                    {lang === "ko"
+                      ? "경기도 수원시 권선구 산업로 155번길 217(고색동)"
+                      : "217, Saneop-ro 155beon-gil, Suwon-si"}
+                    <br />
+                    TEL. 031-493-9415
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-[#eeeeee] text-[12px]">
+                <a
+                  href="#contact"
+                  className="text-black font-semibold underline underline-offset-4 hover:text-brand"
+                >
+                  {lang === "ko" ? "개인정보처리방침 · NDA" : "Privacy & NDA"}
+                </a>
+                <span className="text-[#999999]">
+                  © {new Date().getFullYear()} {t.copyright}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: OCI-Style 240px Bottom-Bordered Upward Family Site Dropdown */}
+          <div className="relative w-full sm:w-[240px] shrink-0">
+            <button
+              type="button"
+              onClick={() => setFamilyOpen(!familyOpen)}
+              className="w-full h-11 border-b border-[#eeeeee] flex items-center justify-between text-[14px] font-semibold text-black hover:text-brand transition-colors"
+            >
+              <span>{lang === "ko" ? "계열사 · 패밀리 사이트" : "Family Site"}</span>
+              <ChevronDown
+                className={`size-4 transition-transform ${
+                  familyOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {familyOpen && (
+              <div className="absolute bottom-full left-0 right-0 mb-1 bg-white border border-[#eeeeee] shadow-lg py-2 z-20">
+                {[
+                  {
+                    label: lang === "ko" ? "범진전자" : "Bumjin Electronics",
+                    href: "/company#affiliate-0",
+                  },
+                  {
+                    label: lang === "ko" ? "범진IND" : "Bumjin I&D",
+                    href: "/company#affiliate-1",
+                  },
+                  {
+                    label: lang === "ko" ? "범진C&L" : "Bumjin C&L",
+                    href: "/company#affiliate-2",
+                  },
+                  {
+                    label: "Groupware",
+                    href: "http://grw.bumjin.net",
+                    external: true,
+                  },
+                  {
+                    label: "Bumjin Recruit",
+                    href: "https://bumjin.career.greetinghr.com/ko/home",
+                    external: true,
+                  },
+                ].map((item) =>
+                  item.external ? (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setFamilyOpen(false)}
+                      className="flex items-center justify-between px-4 py-2.5 text-[13px] text-[#333333] hover:bg-[#f7f7f7] hover:text-brand"
+                    >
+                      <span>{item.label}</span>
+                      <ExternalLink className="size-3" />
+                    </a>
+                  ) : (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      onClick={() => setFamilyOpen(false)}
+                      className="block px-4 py-2.5 text-[13px] text-[#333333] hover:bg-[#f7f7f7] hover:text-brand"
+                    >
+                      {item.label}
+                    </Link>
+                  )
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </footer>
   );
 }
 
@@ -903,10 +1492,28 @@ function HeroVideo({ lang }: { lang: Lang }) {
 export default function Page() {
   const [lang] = useLang();
   const adminContent = useAdminContent();
+  const [activeSection, setActiveSection] = useState("hero");
+
+  useEffect(() => {
+    const onScroll = () => {
+      const pos = window.scrollY + window.innerHeight * 0.35;
+      for (let i = SECTION_NAV.length - 1; i >= 0; i--) {
+        const el = document.getElementById(SECTION_NAV[i].id);
+        if (el && el.offsetTop <= pos) {
+          setActiveSection(SECTION_NAV[i].id);
+          break;
+        }
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <div className="bg-white text-gray-900 min-h-screen">
+    <div className="bg-white text-black min-h-screen">
       <SiteHeader />
+      <SectionPagination activeId={activeSection} lang={lang} />
       <main>
         <HeroVideo lang={lang} />
         <CompanySection lang={lang} />
@@ -914,7 +1521,11 @@ export default function Page() {
         <TechnologySection lang={lang} />
         <GlobalSection lang={lang} globalSites={adminContent?.global} />
         <ProcessSection lang={lang} />
-        <ClientsSection lang={lang} clients={adminContent?.clients} images={adminContent?.images} />
+        <ClientsSection
+          lang={lang}
+          clients={adminContent?.clients}
+          images={adminContent?.images}
+        />
         <ContactSection lang={lang} />
       </main>
       <Footer lang={lang} />

@@ -11,14 +11,12 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: [
+          "SUIT",
           "Pretendard Variable",
           "Pretendard",
           "-apple-system",
           "BlinkMacSystemFont",
           "system-ui",
-          "Roboto",
-          "Helvetica Neue",
-          "Segoe UI",
           "Apple SD Gothic Neo",
           "Noto Sans KR",
           "Malgun Gothic",
@@ -26,30 +24,39 @@ const config: Config = {
         ],
       },
       colors: {
-        /* Company red #C0392B as red-600 base */
+        /* OCI-inspired vivid corporate red #df0723 as red-600 / brand base */
+        brand: {
+          DEFAULT: "#df0723",
+          hover: "#b8051c",
+          tint: "#fee6e7",
+        },
         red: {
-          50: "#fef2f1",
-          100: "#fde3e1",
-          200: "#fbc5c0",
-          300: "#f79b93",
-          400: "#f06558",
-          500: "#e04535",
-          600: "#C0392B",
-          700: "#A93226",
-          800: "#8B2820",
-          900: "#6D1E18",
-          950: "#4A1410",
+          50: "#fee6e7",
+          100: "#fcd0d3",
+          200: "#f9a4ac",
+          300: "#f46d7a",
+          400: "#ec3b4e",
+          500: "#e61930",
+          600: "#df0723",
+          700: "#b8051c",
+          800: "#94081a",
+          900: "#7a0c1b",
+          950: "#45030b",
         },
         charcoal: {
-          DEFAULT: "#1A1A24",
-          light: "#252535",
-          border: "#2E2E42",
+          DEFAULT: "#111318",
+          light: "#1c2029",
+          border: "#2a2f3d",
         },
         primary: {
-          DEFAULT: "#C0392B",
-          light: "#FFF0F0",
-          dark: "#A93226",
+          DEFAULT: "#df0723",
+          light: "#fee6e7",
+          dark: "#b8051c",
         },
+      },
+      maxWidth: {
+        container: "1920px",
+        editorial: "1760px",
       },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",

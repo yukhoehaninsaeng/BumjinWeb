@@ -18,43 +18,44 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Activity,
 };
 
-function CaseCard({
-  item,
-  index,
-}: {
-  item: SuccessCase;
-  index: number;
-}) {
+function CaseCard({ item, index }: { item: SuccessCase; index: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const inView = useInView(ref, { once: true, margin: "-40px" });
   const Icon = ICON_MAP[item.icon] ?? Wind;
 
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{
-        duration: 0.7,
-        delay: (index % 2) * 0.1,
+        duration: 0.5,
+        delay: (index % 2) * 0.08,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="group border border-[#E5E5E5] rounded-xl p-7 bg-white hover:shadow-lg transition-all duration-300 cursor-default"
+      className="group border border-[#eeeeee] p-7 bg-white hover:border-brand transition-colors flex items-start justify-between gap-5 min-w-0"
     >
-      <div className="mb-5 inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#F5F5F3] group-hover:bg-red-50 transition-colors">
-        <Icon className="size-5 text-[#C0392B]" />
+      <div className="min-w-0">
+        <span className="block text-[12px] font-bold text-brand mb-2 tabular-nums">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <h3 className="text-[17px] font-semibold text-black group-hover:text-brand transition-colors mb-1.5 leading-snug break-keep">
+          {item.title}
+        </h3>
+        <p className="text-[14px] font-light text-[#666666] leading-relaxed break-keep">
+          {item.subtitle}
+        </p>
       </div>
-      <h3 className="text-[15px] font-medium text-[#111111] mb-1.5 leading-snug">
-        {item.title}
-      </h3>
-      <p className="text-[13px] font-light text-[#999999]">{item.subtitle}</p>
+      <div className="w-12 h-12 shrink-0 bg-[#f7f7f7] group-hover:bg-brand-tint flex items-center justify-center transition-colors">
+        <Icon className="size-5 text-brand stroke-[1.5]" />
+      </div>
     </motion.div>
   );
 }
 
 export function SuccessCases({ cases }: { cases: SuccessCase[] }) {
   return (
-    <div className="grid sm:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       {cases.map((item, i) => (
         <CaseCard key={item.id} item={item} index={i} />
       ))}

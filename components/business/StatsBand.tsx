@@ -20,8 +20,8 @@ function CountUp({ value }: { value: string }) {
           }
           const target = parseInt(numMatch[0], 10);
           const suffix = value.replace(/\d+/, "");
-          const duration = 1200;
-          const steps = 40;
+          const duration = 1000;
+          const steps = 36;
           const increment = target / steps;
           let current = 0;
           const timer = setInterval(() => {
@@ -31,7 +31,7 @@ function CountUp({ value }: { value: string }) {
           }, duration / steps);
         }
       },
-      { threshold: 0.3 }
+      { threshold: 0.2 }
     );
     if (ref.current) observer.observe(ref.current);
     return () => observer.disconnect();
@@ -42,13 +42,16 @@ function CountUp({ value }: { value: string }) {
 
 export function StatsBand({ stats }: { stats: HeroStat[] }) {
   return (
-    <div className="border-t border-white/10 mt-14 pt-10 grid grid-cols-3 gap-8">
+    <div className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
       {stats.map((stat) => (
-        <div key={stat.label} className="text-center">
-          <p className="text-3xl lg:text-4xl font-black text-white tracking-tight">
+        <div key={stat.label} className="hero-glass-card p-5 sm:p-6 min-w-0">
+          <p
+            className="font-light text-white leading-none tracking-tight"
+            style={{ fontSize: "clamp(28px, 3vw, 42px)" }}
+          >
             <CountUp value={stat.value} />
           </p>
-          <p className="mt-1.5 text-[11px] font-medium tracking-[0.2em] text-white/50 uppercase">
+          <p className="mt-2.5 text-[12px] font-semibold tracking-[0.12em] text-white/70 uppercase break-keep">
             {stat.label}
           </p>
         </div>

@@ -21,28 +21,29 @@ function FlowCell({
       ref={ref}
       initial={{ opacity: 0 }}
       animate={inView ? { opacity: 1 } : {}}
-      transition={{ duration: 0.45, delay: index * 0.06 }}
-      className="relative border-r border-b border-[#E5E5E5] bg-white p-5 lg:p-7"
+      transition={{ duration: 0.4, delay: index * 0.05 }}
+      className="relative border-r border-b border-[#eeeeee] bg-white hover:bg-[#f7f7f7] transition-colors p-6 lg:p-7 min-w-0 flex flex-col justify-between"
     >
-      <p
-        className="font-black leading-none select-none mb-4 text-[#111111]/[0.06]"
-        style={{ fontSize: compact ? "40px" : "52px" }}
-        aria-hidden="true"
-      >
-        {item.step}
-      </p>
-      <h4
-        className={`font-semibold text-[#111111] leading-snug ${
-          compact ? "text-[13px]" : "text-[16px] mb-3"
-        }`}
-      >
-        {item.title}
-      </h4>
-      {item.description && (
-        <p className="text-[13px] font-light text-[#666666] leading-[1.8] mt-2">
-          {item.description}
-        </p>
-      )}
+      <div>
+        <div className="flex items-center justify-between mb-5">
+          <span className="text-[13px] font-bold text-brand tabular-nums">
+            {item.step}
+          </span>
+          <span className="w-2 h-2 bg-[#eeeeee]" />
+        </div>
+        <h4
+          className={`font-semibold text-black leading-snug break-keep ${
+            compact ? "text-[15px]" : "text-[17px] mb-2"
+          }`}
+        >
+          {item.title}
+        </h4>
+        {item.description && (
+          <p className="text-[13px] sm:text-[14px] font-light text-[#555555] leading-[1.7] mt-2.5 break-keep">
+            {item.description}
+          </p>
+        )}
+      </div>
     </motion.div>
   );
 }
@@ -55,11 +56,11 @@ export function ProcessFlow({
   compact?: boolean;
 }) {
   const cols = compact
-    ? "grid-cols-2 md:grid-cols-3 lg:grid-cols-6"
+    ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6"
     : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
 
   return (
-    <div className={`grid ${cols} border-l border-t border-[#E5E5E5]`}>
+    <div className={`grid ${cols} border-l border-t border-[#eeeeee]`}>
       {items.map((item, i) => (
         <FlowCell key={item.step} item={item} index={i} compact={compact} />
       ))}

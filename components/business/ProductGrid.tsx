@@ -47,37 +47,35 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
       ref={ref}
       initial={{ opacity: 0 }}
       animate={inView ? { opacity: 1 } : {}}
-      transition={{ duration: 0.5, delay: (index % 3) * 0.07 }}
-      className="group bg-white border-r border-b border-[#E5E5E5] flex flex-col cursor-default"
+      transition={{ duration: 0.45, delay: (index % 3) * 0.06 }}
+      className="group bg-white border-r border-b border-[#eeeeee] flex flex-col min-w-0"
     >
       {/* Image area */}
-      <div className="relative aspect-[4/3] bg-[#F6F6F4] overflow-hidden">
+      <div className="relative aspect-[4/3] bg-[#f7f7f7] overflow-hidden border-b border-[#eeeeee]">
         {product.image ? (
           <Image
             src={product.image}
             alt={product.name}
             fill
-            sizes="(max-width: 768px) 50vw, 33vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
-            <Icon className="size-14 text-[#D0D0D0] transition-colors duration-300 group-hover:text-[#C0392B]/30" />
+            <Icon className="size-12 text-[#cccccc] transition-colors duration-300 group-hover:text-brand" />
           </div>
         )}
       </div>
 
       {/* Content */}
-      <div className="p-5 flex flex-col gap-1">
-        <p
-          className="text-[11px] font-semibold text-[#C0392B] tracking-[0.5px]"
-        >
+      <div className="p-6 flex flex-col gap-1.5 min-w-0">
+        <p className="text-[11px] font-semibold text-brand tracking-[0.08em] uppercase">
           {product.nameEn}
         </p>
-        <h3 className="text-[15px] font-semibold text-[#111111] leading-snug">
+        <h3 className="text-[17px] font-semibold text-black leading-snug break-keep">
           {product.name}
         </h3>
-        <p className="text-[12px] text-[#999999] font-light leading-relaxed">
+        <p className="text-[13px] text-[#666666] font-light leading-[1.65] break-keep">
           {product.description}
         </p>
       </div>
@@ -94,9 +92,9 @@ export function ProductGrid({
 }) {
   return (
     <div
-      className={`grid border-l border-t border-[#E5E5E5] ${
+      className={`grid border-l border-t border-[#eeeeee] ${
         columns === 3
-          ? "grid-cols-2 lg:grid-cols-3"
+          ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
           : "grid-cols-1 sm:grid-cols-2"
       }`}
     >

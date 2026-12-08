@@ -3,20 +3,22 @@
 @tailwind utilities;
 
 :root {
-  --foreground: #111827;
+  --foreground: #000000;
   --background: #ffffff;
 
-  /* Company red */
-  --primary: #C0392B;
-  --primary-light: #FFF0F0;
+  /* OCI-inspired corporate red */
+  --primary: #df0723;
+  --primary-light: #fee6e7;
+  --surface-muted: #f7f7f7;
+  --border-hairline: #eeeeee;
 
   /* MapLibre popup theming */
   --popover: #ffffff;
-  --popover-foreground: #111827;
-  --border: #E5E7EB;
-  --muted-foreground: #6B7280;
-  --accent: #F3F4F6;
-  --ring: #C0392B;
+  --popover-foreground: #000000;
+  --border: #eeeeee;
+  --muted-foreground: #666666;
+  --accent: #f7f7f7;
+  --ring: #df0723;
 }
 
 * {
@@ -28,60 +30,89 @@
 html,
 body {
   max-width: 100vw;
-  /* clip prevents horizontal scroll without creating a new scroll container,
-     which allows position:sticky to work correctly in descendant elements */
   overflow-x: clip;
   background-color: #ffffff;
-  color: #111827;
-  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  color: #000000;
+  font-family: "SUIT", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  letter-spacing: -0.02em;
   scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+
+@media (min-width: 1024px) {
+  html,
+  body {
+    scroll-padding-top: 104px;
+  }
 }
 
 h1,
 h2,
-h3 {
+h3,
+p {
   word-break: keep-all;
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar {
-  width: 4px;
+  width: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #f3f4f6;
+  background: #ffffff;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 2px;
+  background: #dddddd;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #C0392B;
+  background: #df0723;
 }
 
-/* Selection */
+/* OCI-style text selection */
 ::selection {
-  background-color: rgba(192, 57, 43, 0.12);
-  color: #111827;
+  background-color: #222222;
+  color: #ffffff;
 }
 
-/* Red gradient text */
-.text-gradient-red {
-  background: linear-gradient(135deg, #C0392B 0%, #D4503E 50%, #A93226 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+/* OCI-style red parallelogram accent on section H2 */
+.heading-accent-mark {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background-color: #df0723;
+  transform: skewX(-20deg);
+  vertical-align: top;
+  margin-left: 8px;
+  margin-top: 4px;
 }
 
-/* Legacy aliases */
-.text-gradient-gold {
-  background: linear-gradient(135deg, #C0392B 0%, #D4503E 50%, #A93226 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+@media (min-width: 1024px) {
+  .heading-accent-mark {
+    width: 14px;
+    height: 14px;
+    margin-top: 6px;
+  }
 }
 
+/* Glassmorphic OCI hero card */
+.hero-glass-card {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Circular CTA arrow button hover */
+.btn-circle-cta:hover .btn-circle-icon {
+  background-color: #df0723;
+  border-color: #df0723;
+  color: #ffffff;
+}
+
+/* Red gradient text (kept for subpage compatibility) */
+.text-gradient-red,
+.text-gradient-gold,
 .text-gradient-electric {
-  background: linear-gradient(135deg, #C0392B 0%, #D4503E 50%, #A93226 100%);
+  background: linear-gradient(135deg, #df0723 0%, #ec3b4e 50%, #b8051c 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -90,19 +121,9 @@ h3 {
 /* Grid line utility */
 .grid-lines {
   background-image:
-    linear-gradient(rgba(17, 24, 39, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(17, 24, 39, 0.04) 1px, transparent 1px);
+    linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
   background-size: 60px 60px;
-}
-
-/* Noise overlay */
-.noise-overlay::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-  pointer-events: none;
-  opacity: 0.02;
 }
 
 /* MapLibre popup reset */
@@ -138,9 +159,9 @@ h3 {
   animation-play-state: paused;
 }
 
-/* Accessibility: visible keyboard focus & reduced motion */
+/* Accessibility */
 :focus-visible {
-  outline: 2px solid #C0392B;
+  outline: 2px solid #df0723;
   outline-offset: 2px;
 }
 
