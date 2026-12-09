@@ -3,22 +3,24 @@
 @tailwind utilities;
 
 :root {
-  --foreground: #000000;
+  --foreground: #1a1c20;
   --background: #ffffff;
 
-  /* OCI-inspired corporate red */
-  --primary: #df0723;
-  --primary-light: #fee6e7;
+  /* Bumjin CI: BJ Red + Leaf Orange */
+  --primary: #E51923;
+  --primary-light: #FFF1F2;
+  --spark-orange: #FF7A00;
+  --spark-tint: #FFF5EB;
   --surface-muted: #f7f7f7;
   --border-hairline: #eeeeee;
 
   /* MapLibre popup theming */
   --popover: #ffffff;
-  --popover-foreground: #000000;
+  --popover-foreground: #1a1c20;
   --border: #eeeeee;
   --muted-foreground: #666666;
   --accent: #f7f7f7;
-  --ring: #df0723;
+  --ring: #E51923;
 }
 
 * {
@@ -64,33 +66,27 @@ p {
   background: #dddddd;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #df0723;
+  background: #FF7A00;
 }
 
-/* OCI-style text selection */
+/* Text selection */
 ::selection {
-  background-color: #222222;
+  background-color: #1b1d22;
   color: #ffffff;
 }
 
-/* OCI-style red parallelogram accent on section H2 */
+/* Section heading accent removed for clean editorial typography */
 .heading-accent-mark {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  background-color: #df0723;
-  transform: skewX(-20deg);
-  vertical-align: top;
-  margin-left: 8px;
-  margin-top: 4px;
+  display: none;
 }
 
-@media (min-width: 1024px) {
-  .heading-accent-mark {
-    width: 14px;
-    height: 14px;
-    margin-top: 6px;
-  }
+/* Clean thin red-to-orange Bumjin bar for eyebrow tags */
+.bumjin-leaf-dot {
+  display: inline-block;
+  width: 20px;
+  height: 2px;
+  background: linear-gradient(90deg, #E51923 0%, #FF7A00 100%);
+  flex-shrink: 0;
 }
 
 /* Glassmorphic OCI hero card */
@@ -103,16 +99,16 @@ p {
 
 /* Circular CTA arrow button hover */
 .btn-circle-cta:hover .btn-circle-icon {
-  background-color: #df0723;
-  border-color: #df0723;
+  background: linear-gradient(135deg, #E51923 0%, #FF7A00 100%);
+  border-color: transparent;
   color: #ffffff;
 }
 
-/* Red gradient text (kept for subpage compatibility) */
+/* Red-to-orange Bumjin brand gradient text */
 .text-gradient-red,
 .text-gradient-gold,
 .text-gradient-electric {
-  background: linear-gradient(135deg, #df0723 0%, #ec3b4e 50%, #b8051c 100%);
+  background: linear-gradient(135deg, #E51923 0%, #FF7A00 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

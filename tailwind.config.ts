@@ -1,7 +1,6 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  darkMode: "class",
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -24,34 +23,39 @@ const config: Config = {
         ],
       },
       colors: {
-        /* OCI-inspired vivid corporate red #df0723 as red-600 / brand base */
+        /* Bumjin CI Palette: BJ Red + Leaf Orange + Wordmark Charcoal */
         brand: {
-          DEFAULT: "#df0723",
-          hover: "#b8051c",
-          tint: "#fee6e7",
+          DEFAULT: "#E51923",
+          hover: "#C4141D",
+          tint: "#FFF1F2",
+        },
+        spark: {
+          DEFAULT: "#FF7A00",
+          light: "#FF9A3C",
+          tint: "#FFF5EB",
         },
         red: {
-          50: "#fee6e7",
-          100: "#fcd0d3",
-          200: "#f9a4ac",
-          300: "#f46d7a",
-          400: "#ec3b4e",
-          500: "#e61930",
-          600: "#df0723",
-          700: "#b8051c",
-          800: "#94081a",
-          900: "#7a0c1b",
-          950: "#45030b",
+          50: "#FFF1F2",
+          100: "#FFE0E2",
+          200: "#FFC6CA",
+          300: "#FF9CA3",
+          400: "#FA626D",
+          500: "#F2303E",
+          600: "#E51923",
+          700: "#C4141D",
+          800: "#A1141B",
+          900: "#85171C",
+          950: "#48070A",
         },
         charcoal: {
-          DEFAULT: "#111318",
-          light: "#1c2029",
-          border: "#2a2f3d",
+          DEFAULT: "#1B1D22",
+          light: "#2B2E36",
+          border: "#363A45",
         },
         primary: {
-          DEFAULT: "#df0723",
-          light: "#fee6e7",
-          dark: "#b8051c",
+          DEFAULT: "#E51923",
+          light: "#FFF1F2",
+          dark: "#C4141D",
         },
       },
       maxWidth: {
@@ -62,6 +66,7 @@ const config: Config = {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "gradient-conic":
           "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
+        "bumjin-gradient": "linear-gradient(135deg, #E51923 0%, #FF7A00 100%)",
       },
       animation: {
         "fade-up": "fadeUp 0.6s ease-out forwards",

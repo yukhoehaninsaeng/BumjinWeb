@@ -428,9 +428,9 @@ export function FactoryGlobeMap({
             data={ARCS}
             curvature={0.25}
             paint={{
-              "line-color": "#df0723",
-              "line-width": 1.6,
-              "line-opacity": 0.65,
+              "line-color": "#FF7A00",
+              "line-width": 1.8,
+              "line-opacity": 0.75,
               "line-dasharray": [3, 3],
             }}
             interactive={false}

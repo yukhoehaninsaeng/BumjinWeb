@@ -21,6 +21,7 @@ export function BusinessHero() {
         }}
       />
       <div className="absolute -left-24 top-1/3 w-[520px] h-[520px] rounded-full bg-brand/15 blur-[130px] pointer-events-none" />
+      <div className="absolute right-0 bottom-0 w-[420px] h-[420px] rounded-full bg-spark/10 blur-[120px] pointer-events-none" />
 
       <div className="relative mx-auto max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20 pt-[108px] pb-16 lg:pt-[152px] lg:pb-24">
         <div className="mx-auto max-w-[1760px]">
@@ -28,12 +29,9 @@ export function BusinessHero() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="inline-flex items-center gap-2.5 text-white/80 text-[12px] font-semibold tracking-[0.18em] uppercase mb-5"
+            className="inline-flex items-center gap-2.5 text-white/85 text-[12px] font-semibold tracking-[0.18em] uppercase mb-5"
           >
-            <span
-              aria-hidden="true"
-              className="w-3 h-3 bg-brand -skew-x-[20deg] inline-block shrink-0"
-            />
+            <span aria-hidden="true" className="bumjin-leaf-dot" />
             <span>{copy.badge}</span>
           </motion.p>
 

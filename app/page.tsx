@@ -238,11 +238,8 @@ function HeroVideo({ lang }: { lang: Lang }) {
         <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-10 xl:gap-14">
           {/* Left: Headline & Actions */}
           <div className="min-w-0 max-w-3xl">
-            <p className="inline-flex items-center gap-2.5 text-[12px] sm:text-[13px] font-semibold tracking-[0.16em] uppercase text-white/80 mb-5">
-              <span
-                aria-hidden="true"
-                className="w-3 h-3 bg-brand -skew-x-[20deg] inline-block shrink-0"
-              />
+            <p className="inline-flex items-center gap-2.5 text-[12px] sm:text-[13px] font-semibold tracking-[0.16em] uppercase text-white/85 mb-5">
+              <span aria-hidden="true" className="bumjin-leaf-dot" />
               <span>{c.tag}</span>
             </p>
 
@@ -283,7 +280,7 @@ function HeroVideo({ lang }: { lang: Lang }) {
                   50M+
                 </span>
                 <div className="text-right text-[12px]">
-                  <p className="text-brand font-semibold">▲ Since 1991</p>
+                  <p className="text-spark-light font-semibold">▲ Since 1991</p>
                   <p className="text-white/70">
                     {lang === "ko" ? "원스톱 ODM/OEM 양산" : "One-Stop ODM/OEM"}
                   </p>
@@ -449,7 +446,7 @@ function CompanySection({ lang }: { lang: Lang }) {
   );
 }
 
-/* ─── BUSINESS AREAS (OCI Staggered Interactive Cards) ─── */
+/* ─── BUSINESS AREAS (Staggered Interactive Cards) ─── */
 
 const BUSINESS_LINKS = [
   "/business/electronics",
@@ -458,8 +455,151 @@ const BUSINESS_LINKS = [
   "/business/startup",
 ];
 
+const BUSINESS_DETAILS: Record<
+  Lang,
+  { highlights: string[]; tags: string[] }[]
+> = {
+  ko: [
+    {
+      highlights: [
+        "11.1.4ch Dolby Atmos 사운드바 · AV 리시버 양산",
+        "SMD 7라인(월 230M pcs) · 80% 자동화 생산라인",
+        "스피커 드라이버 연 6,000만 개 자체 생산 CAPA",
+      ],
+      tags: ["#DolbyAtmos", "#SMD 7라인", "#연6,000만드라이버"],
+    },
+    {
+      highlights: [
+        "금형연구소 연 300벌 제작 · 리드타임 25~60일",
+        "160T~3,200T 초대형 TOC 사출기 80대 (한·멕·헝)",
+        "E-MOLD 고광택 · 3D 냉각 코어 · 반도체 FOUP",
+      ],
+      tags: ["#최대3,200T", "#사출기80대", "#E-MOLD"],
+    },
+    {
+      highlights: [
+        "1~5F 멀티미디어연구소 · 완전무향실 · Klippel 계측",
+        "Audio SoC SW · HDMI 2.1 · Fine Box/Abaqus 해석",
+        "독자 무선 오디오 브랜드 TONN 기획·개발",
+      ],
+      tags: ["#완전무향실", "#AudioSoC", "#TONN"],
+    },
+    {
+      highlights: [
+        "개발투자 검토 → 제품설계 → 금형·사출 → 완제품 양산",
+        "IoT·AI 스마트 가전 및 하드웨어 스타트업 전담 지원",
+        "웨이븐 공기청정기·스마트 우산 등 다수 양산 성공",
+      ],
+      tags: ["#OneStop턴키", "#IoT·AI", "#양산지원"],
+    },
+  ],
+  en: [
+    {
+      highlights: [
+        "11.1.4ch Dolby Atmos soundbars & Hi-Fi AV receivers",
+        "7 SMT lines (230M pcs/mo) · 80% automated assembly",
+        "60M speaker drivers/yr in-house production capacity",
+      ],
+      tags: ["#DolbyAtmos", "#7SMTLines", "#60MDrivers"],
+    },
+    {
+      highlights: [
+        "300 precision molds/yr · 25–60 day lead time",
+        "80 injection machines (160T–3,200T TOC) across 3 hubs",
+        "E-MOLD high-gloss, 3D cooling cores & semiconductor FOUP",
+      ],
+      tags: ["#UpTo3200T", "#80Machines", "#EMOLD"],
+    },
+    {
+      highlights: [
+        "Dedicated Multimedia R&D · Full anechoic & Klippel lab",
+        "In-house Audio SoC SW, HDMI 2.1 & Abaqus simulation",
+        "Proprietary wireless audio brand TONN",
+      ],
+      tags: ["#AnechoicLab", "#AudioSoC", "#TONN"],
+    },
+    {
+      highlights: [
+        "Investment review → design → tooling → mass production",
+        "Dedicated manufacturing partner for IoT & AI startups",
+        "Proven track record from prototype to global shipment",
+      ],
+      tags: ["#OneStopTurnkey", "#IoT_AI", "#StartupLab"],
+    },
+  ],
+  zh: [
+    {
+      highlights: [
+        "11.1.4ch Dolby Atmos 条形音箱与 Hi-Fi AV 功放量产",
+        "7条 SMT 产线（月2.3亿点）· 80% 自动化组装",
+        "年产 6,000 万扬声器单元自研产能",
+      ],
+      tags: ["#DolbyAtmos", "#SMT7产线", "#6000万单元"],
+    },
+    {
+      highlights: [
+        "精密模具年产 300 套 · 交期 25~60 天",
+        "160T~3,200T 大型 TOC 注塑机 80 台（韩·墨·匈）",
+        "E-MOLD 高光注塑 · 3D 冷却模仁 · 半导体 FOUP",
+      ],
+      tags: ["#3200T注塑", "#80台设备", "#EMOLD"],
+    },
+    {
+      highlights: [
+        "多媒体研发中心 · 全消声室 · Klippel 精密测量",
+        "Audio SoC 软件 · HDMI 2.1 · 声学仿真自研",
+        "自有无线音频品牌 TONN",
+      ],
+      tags: ["#全消声室", "#AudioSoC", "#TONN"],
+    },
+    {
+      highlights: [
+        "开发投资 → 产品设计 → 模具注塑 → 整机量产",
+        "专注 IoT·AI 智能硬件初创企业一站式量产",
+        "多款智能净化器与穿戴设备成功量产案例",
+      ],
+      tags: ["#一站式量产", "#IoT_AI", "#初创支持"],
+    },
+  ],
+  ja: [
+    {
+      highlights: [
+        "11.1.4ch Dolby Atmos サウンドバー・AVレシーバー量産",
+        "SMD 7ライン（月2.3億pcs）・80% 自動化ライン",
+        "スピーカードライバー年6,000万個の自社生産体制",
+      ],
+      tags: ["#DolbyAtmos", "#SMD7ライン", "#年6000万個"],
+    },
+    {
+      highlights: [
+        "金型研究所 年300型製作・納期25〜60日",
+        "160T〜3,200T 大型TOC射出機80台（韓・墨・洪）",
+        "E-MOLD高光沢・3D冷却コア・半導体FOUP対応",
+      ],
+      tags: ["#最大3200T", "#射出機80台", "#EMOLD"],
+    },
+    {
+      highlights: [
+        "マルチメディアR&D・完全無響室・Klippel精密計測",
+        "Audio SoC SW・HDMI 2.1・音響シミュレーション自社開発",
+        "自社ワイヤレスオーディオブランド TONN",
+      ],
+      tags: ["#完全無響室", "#AudioSoC", "#TONN"],
+    },
+    {
+      highlights: [
+        "開発投資検討 → 設計 → 金型・射出 → 完成品量産",
+        "IoT・AIハードウェアスタートアップ専任支援",
+        "スマート家電など多数の量産化実績",
+      ],
+      tags: ["#ワンストップ", "#IoT_AI", "#量産支援"],
+    },
+  ],
+};
+
 function BusinessSection({ lang }: { lang: Lang }) {
   const t = translations[lang].business;
+  const details = BUSINESS_DETAILS[lang];
   const [activeIdx, setActiveIdx] = useState<number>(0);
 
   return (
@@ -469,7 +609,7 @@ function BusinessSection({ lang }: { lang: Lang }) {
     >
       <div className="mx-auto max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20">
         <div className="mx-auto max-w-[1760px]">
-          {/* OCI 3-Column Header */}
+          {/* 3-Column Header */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 items-start">
             <FadeIn className="min-w-0">
               <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[#999999] mb-3">
@@ -486,10 +626,11 @@ function BusinessSection({ lang }: { lang: Lang }) {
             </FadeIn>
           </div>
 
-          {/* Responsive Staggered Grid (1 col mobile, 2 col tablet, 3 col desktop with OCI offset) */}
+          {/* Responsive Staggered Grid */}
           <div className="mt-12 lg:mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {t.areas.map((area, i) => {
               const isActive = activeIdx === i;
+              const detail = details[i];
               const offsetClass =
                 i === 0
                   ? "lg:col-start-2"
@@ -511,9 +652,9 @@ function BusinessSection({ lang }: { lang: Lang }) {
                       setActiveIdx(isActive ? -1 : i);
                     }
                   }}
-                  className={`${offsetClass} min-w-0 min-h-[260px] lg:min-h-[320px] p-7 sm:p-9 flex flex-col justify-between cursor-pointer transition-all duration-300 border ${
+                  className={`${offsetClass} min-w-0 min-h-[280px] lg:min-h-[360px] p-7 sm:p-9 flex flex-col justify-between cursor-pointer transition-all duration-300 border ${
                     isActive
-                      ? "bg-black/90 text-white border-black"
+                      ? "bg-[#15171c] text-white border-[#15171c]"
                       : "bg-[#f7f7f7] text-black border-[#eeeeee] hover:border-black/40"
                   }`}
                 >
@@ -521,7 +662,7 @@ function BusinessSection({ lang }: { lang: Lang }) {
                     <div className="min-w-0">
                       <span
                         className={`block text-[12px] font-bold tracking-[0.14em] mb-2 tabular-nums ${
-                          isActive ? "text-brand" : "text-[#999999]"
+                          isActive ? "text-spark-light" : "text-[#999999]"
                         }`}
                       >
                         {String(i + 1).padStart(2, "0")}
@@ -537,7 +678,7 @@ function BusinessSection({ lang }: { lang: Lang }) {
                       </h3>
                       <p
                         className={`text-[12px] uppercase tracking-[0.1em] mt-2 ${
-                          isActive ? "text-white/60" : "text-[#999999]"
+                          isActive ? "text-white/55" : "text-[#999999]"
                         }`}
                       >
                         {area.titleSub}
@@ -559,27 +700,57 @@ function BusinessSection({ lang }: { lang: Lang }) {
                     </span>
                   </div>
 
-                  <div className="mt-8 space-y-5">
-                    <p
-                      className={`text-[14px] sm:text-[15px] leading-[1.65] font-light break-keep ${
-                        isActive ? "text-white/85" : "text-[#555555]"
-                      }`}
-                    >
-                      {area.desc}
-                    </p>
-                    <Link
-                      href={BUSINESS_LINKS[i] ?? "/business"}
-                      onClick={(e) => e.stopPropagation()}
-                      className={`inline-flex items-center gap-1.5 text-[13px] font-semibold transition-colors ${
-                        isActive
-                          ? "text-white hover:text-brand"
-                          : "text-black hover:text-brand"
-                      }`}
-                    >
-                      <span>{t.more}</span>
-                      <ArrowUpRight className="size-4" />
-                    </Link>
-                  </div>
+                  {isActive ? (
+                    <div className="mt-6 space-y-5">
+                      <p className="text-[14px] leading-[1.65] font-light text-white/80 break-keep">
+                        {area.desc}
+                      </p>
+
+                      {detail && (
+                        <ul className="space-y-2 border-t border-white/15 pt-4">
+                          {detail.highlights.map((h) => (
+                            <li
+                              key={h}
+                              className="flex items-start gap-2 text-[13px] text-white/95 leading-snug break-keep"
+                            >
+                              <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-spark shrink-0" />
+                              <span>{h}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <div className="flex flex-wrap gap-1.5">
+                          {detail?.tags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="px-2.5 py-1 text-[11px] font-medium border border-white/25 text-white/85"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                        <Link
+                          href={BUSINESS_LINKS[i] ?? "/business"}
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 text-[13px] font-semibold text-spark-light hover:text-white transition-colors whitespace-nowrap"
+                        >
+                          <span>{t.more}</span>
+                          <ArrowUpRight className="size-4" />
+                        </Link>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-8 pt-5 border-t border-[#e5e5e5] flex items-center justify-between gap-3">
+                      <span className="text-[12px] text-[#777777] font-medium truncate">
+                        {detail?.tags.join("  ")}
+                      </span>
+                      <span className="text-[12px] font-semibold text-black shrink-0">
+                        {lang === "ko" ? "상세 보기 +" : "Expand +"}
+                      </span>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -867,12 +1038,12 @@ function ProcessSection({ lang }: { lang: Lang }) {
                   <span className="text-[12px] font-semibold tracking-[0.15em] uppercase text-white/60">
                     STEP {current.step} / 0{t.steps.length}
                   </span>
-                  <span className="w-3 h-3 bg-brand -skew-x-[20deg]" />
+                  <span aria-hidden="true" className="bumjin-leaf-dot" />
                 </div>
                 <p className="text-[64px] sm:text-[84px] font-light leading-none tracking-tight my-6">
                   {current.step}
                 </p>
-                <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand">
+                <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-spark-light">
                   {current.titleEn}
                 </p>
               </div>

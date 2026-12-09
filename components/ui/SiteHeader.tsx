@@ -401,7 +401,7 @@ export function SiteHeader() {
                     {active && (
                       <span
                         aria-hidden="true"
-                        className="absolute bottom-0 left-2 right-2 h-[2px] bg-brand"
+                        className="absolute bottom-0 left-2 right-2 h-[2px] bg-bumjin-gradient"
                       />
                     )}
                   </Link>
@@ -410,7 +410,7 @@ export function SiteHeader() {
             })}
           </ul>
 
-          {/* Right utilities: BUMJIN NOW + Language + Sitemap */}
+          {/* Right utilities: QUICK HUB + Language + Sitemap */}
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <button
               type="button"
@@ -420,12 +420,12 @@ export function SiteHeader() {
               }}
               className={`hidden sm:inline-flex items-center gap-1.5 text-[13px] xl:text-[14px] font-bold tracking-tight whitespace-nowrap transition-colors ${
                 isTransparent
-                  ? "text-white hover:text-brand"
-                  : "text-brand hover:text-black"
+                  ? "text-white hover:text-spark-light"
+                  : "text-black hover:text-brand"
               }`}
             >
-              <Zap className="size-4 fill-brand text-brand shrink-0" />
-              <span>BUMJIN NOW</span>
+              <Zap className="size-4 fill-spark text-spark shrink-0" />
+              <span>QUICK HUB</span>
             </button>
 
             {/* Language selector */}
@@ -493,7 +493,7 @@ export function SiteHeader() {
           </div>
         </nav>
 
-        {/* OCI-Style Full-Width White Mega Menu Dropdown (Red Active Column) */}
+        {/* Bumjin Editorial Full-Width Mega Menu Dropdown */}
         <AnimatePresence>
           {megaOpen && !sitemapOpen && (
             <motion.div
@@ -511,18 +511,22 @@ export function SiteHeader() {
                       <div
                         key={cat.id}
                         onMouseEnter={() => setActiveCategory(cat.id)}
-                        className={`py-8 px-5 transition-colors duration-200 border-r last:border-r-0 border-[#eeeeee] ${
-                          isHovered
-                            ? "bg-brand text-white"
-                            : "bg-white text-black"
+                        className={`relative py-8 px-5 transition-colors duration-200 border-r last:border-r-0 border-[#eeeeee] ${
+                          isHovered ? "bg-[#FAF8F6]" : "bg-white"
                         }`}
                       >
+                        {isHovered && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute top-0 left-0 right-0 h-[2px] bg-bumjin-gradient"
+                          />
+                        )}
                         <Link
                           href={cat.href}
                           onClick={() => setMegaOpen(false)}
                           className={`block text-[14px] font-bold mb-4 transition-colors ${
                             isHovered
-                              ? "text-white"
+                              ? "text-brand"
                               : "text-black hover:text-brand"
                           }`}
                         >
@@ -537,11 +541,7 @@ export function SiteHeader() {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   onClick={() => setMegaOpen(false)}
-                                  className={`inline-flex items-center gap-1 text-[13px] transition-colors ${
-                                    isHovered
-                                      ? "text-white/95 hover:underline"
-                                      : "text-[#555555] hover:text-brand"
-                                  }`}
+                                  className="inline-flex items-center gap-1 text-[13px] text-[#555555] hover:text-brand transition-colors"
                                 >
                                   <span>{item.label}</span>
                                   <ExternalLink className="size-3 opacity-75" />
@@ -550,11 +550,7 @@ export function SiteHeader() {
                                 <Link
                                   href={item.href}
                                   onClick={() => setMegaOpen(false)}
-                                  className={`block text-[13px] transition-colors ${
-                                    isHovered
-                                      ? "text-white/95 hover:underline"
-                                      : "text-[#555555] hover:text-brand"
-                                  }`}
+                                  className="block text-[13px] text-[#555555] hover:text-brand transition-colors"
                                 >
                                   {item.label}
                                 </Link>
@@ -592,9 +588,9 @@ export function SiteHeader() {
             >
               <div className="px-6 sm:px-8 py-6 border-b border-[#eeeeee] flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Zap className="size-5 fill-brand text-brand" />
+                  <Zap className="size-5 fill-spark text-spark" />
                   <span className="text-[18px] font-bold tracking-tight text-black">
-                    BUMJIN NOW
+                    QUICK HUB
                   </span>
                 </div>
                 <button
