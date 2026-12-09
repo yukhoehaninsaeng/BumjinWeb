@@ -356,7 +356,7 @@ export function SiteHeader() {
             : "bg-white border-b border-[#eeeeee]"
         }`}
       >
-        <nav className="mx-auto max-w-[1920px] px-4 sm:px-6 lg:px-12 xl:px-20 h-[68px] lg:h-[96px] flex items-center justify-between gap-4">
+        <nav className="mx-auto max-w-[1920px] px-4 sm:px-6 lg:px-12 xl:px-20 h-[68px] lg:h-[96px] flex lg:grid lg:grid-cols-[180px_minmax(0,1fr)_220px] items-center justify-between gap-4">
           {/* Original Bumjin Company Icon */}
           <Link href="/" className="shrink-0 flex items-center">
             <Image
@@ -369,9 +369,9 @@ export function SiteHeader() {
             />
           </Link>
 
-          {/* Desktop GNB (5 columns, whitespace-nowrap so zero wrapping) */}
+          {/* Desktop GNB (5 columns, aligned 1:1 with mega-menu below) */}
           <ul
-            className="hidden lg:grid grid-cols-5 w-full max-w-[760px] h-full"
+            className="hidden lg:grid grid-cols-5 w-full max-w-[820px] mx-auto h-full"
             onMouseEnter={() => setMegaOpen(true)}
           >
             {menu.categories.map((cat) => {
@@ -398,10 +398,10 @@ export function SiteHeader() {
                     }`}
                   >
                     {cat.label}
-                    {active && (
+                    {active && !megaOpen && (
                       <span
                         aria-hidden="true"
-                        className="absolute bottom-0 left-2 right-2 h-[2px] bg-bumjin-gradient"
+                        className="absolute bottom-0 left-2 right-2 h-[2px] bg-brand"
                       />
                     )}
                   </Link>
@@ -411,7 +411,7 @@ export function SiteHeader() {
           </ul>
 
           {/* Right utilities: QUICK HUB + Language + Sitemap */}
-          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+          <div className="flex items-center justify-end gap-2 sm:gap-4 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -420,11 +420,11 @@ export function SiteHeader() {
               }}
               className={`hidden sm:inline-flex items-center gap-1.5 text-[13px] xl:text-[14px] font-bold tracking-tight whitespace-nowrap transition-colors ${
                 isTransparent
-                  ? "text-white hover:text-spark-light"
+                  ? "text-white hover:text-brand"
                   : "text-black hover:text-brand"
               }`}
             >
-              <Zap className="size-4 fill-spark text-spark shrink-0" />
+              <Zap className="size-4 fill-brand text-brand shrink-0" />
               <span>QUICK HUB</span>
             </button>
 
@@ -493,7 +493,7 @@ export function SiteHeader() {
           </div>
         </nav>
 
-        {/* Bumjin Editorial Full-Width Mega Menu Dropdown */}
+        {/* Bumjin Editorial Full-Width Mega Menu Dropdown (aligned 1:1 with top GNB) */}
         <AnimatePresence>
           {megaOpen && !sitemapOpen && (
             <motion.div
@@ -503,36 +503,26 @@ export function SiteHeader() {
               transition={{ duration: 0.18 }}
               className="hidden lg:block bg-white border-t border-[#eeeeee] border-b border-[#eeeeee] shadow-[0_24px_48px_rgba(0,0,0,0.08)]"
             >
-              <div className="mx-auto max-w-[1920px] px-12 xl:px-20 flex justify-center">
-                <div className="grid grid-cols-5 w-full max-w-[960px]">
+              <div className="mx-auto max-w-[1920px] px-12 xl:px-20 grid grid-cols-[180px_minmax(0,1fr)_220px] gap-4">
+                <div aria-hidden="true" />
+                <div className="grid grid-cols-5 w-full max-w-[820px] mx-auto">
                   {menu.categories.map((cat) => {
                     const isHovered = activeCategory === cat.id;
                     return (
                       <div
                         key={cat.id}
                         onMouseEnter={() => setActiveCategory(cat.id)}
-                        className={`relative py-8 px-5 transition-colors duration-200 border-r last:border-r-0 border-[#eeeeee] ${
+                        className={`relative py-7 px-3 text-center transition-colors duration-200 border-r last:border-r-0 border-[#eeeeee] ${
                           isHovered ? "bg-[#FAF8F6]" : "bg-white"
                         }`}
                       >
                         {isHovered && (
                           <span
                             aria-hidden="true"
-                            className="absolute top-0 left-0 right-0 h-[2px] bg-bumjin-gradient"
+                            className="absolute top-0 left-0 right-0 h-[2px] bg-brand"
                           />
                         )}
-                        <Link
-                          href={cat.href}
-                          onClick={() => setMegaOpen(false)}
-                          className={`block text-[14px] font-bold mb-4 transition-colors ${
-                            isHovered
-                              ? "text-brand"
-                              : "text-black hover:text-brand"
-                          }`}
-                        >
-                          {cat.label}
-                        </Link>
-                        <ul className="space-y-2.5">
+                        <ul className="space-y-3">
                           {cat.items.map((item) => (
                             <li key={item.label}>
                               {item.external ? (
@@ -541,7 +531,7 @@ export function SiteHeader() {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   onClick={() => setMegaOpen(false)}
-                                  className="inline-flex items-center gap-1 text-[13px] text-[#555555] hover:text-brand transition-colors"
+                                  className="inline-flex items-center justify-center gap-1 text-[13px] text-[#555555] hover:text-brand transition-colors"
                                 >
                                   <span>{item.label}</span>
                                   <ExternalLink className="size-3 opacity-75" />
@@ -550,7 +540,7 @@ export function SiteHeader() {
                                 <Link
                                   href={item.href}
                                   onClick={() => setMegaOpen(false)}
-                                  className="block text-[13px] text-[#555555] hover:text-brand transition-colors"
+                                  className="block text-[13px] text-[#555555] hover:text-brand transition-colors break-keep"
                                 >
                                   {item.label}
                                 </Link>
@@ -562,6 +552,7 @@ export function SiteHeader() {
                     );
                   })}
                 </div>
+                <div aria-hidden="true" />
               </div>
             </motion.div>
           )}
@@ -588,7 +579,7 @@ export function SiteHeader() {
             >
               <div className="px-6 sm:px-8 py-6 border-b border-[#eeeeee] flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Zap className="size-5 fill-spark text-spark" />
+                  <Zap className="size-5 fill-brand text-brand" />
                   <span className="text-[18px] font-bold tracking-tight text-black">
                     QUICK HUB
                   </span>

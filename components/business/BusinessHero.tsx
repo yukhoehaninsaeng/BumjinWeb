@@ -21,7 +21,6 @@ export function BusinessHero() {
         }}
       />
       <div className="absolute -left-24 top-1/3 w-[520px] h-[520px] rounded-full bg-brand/15 blur-[130px] pointer-events-none" />
-      <div className="absolute right-0 bottom-0 w-[420px] h-[420px] rounded-full bg-spark/10 blur-[120px] pointer-events-none" />
 
       <div className="relative mx-auto max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20 pt-[108px] pb-16 lg:pt-[152px] lg:pb-24">
         <div className="mx-auto max-w-[1760px]">

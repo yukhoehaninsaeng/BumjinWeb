@@ -66,7 +66,7 @@ p {
   background: #dddddd;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #FF7A00;
+  background: #E51923;
 }
 
 /* Text selection */
@@ -80,12 +80,12 @@ p {
   display: none;
 }
 
-/* Clean thin red-to-orange Bumjin bar for eyebrow tags */
+/* Clean thin Bumjin red bar for eyebrow tags */
 .bumjin-leaf-dot {
   display: inline-block;
   width: 20px;
   height: 2px;
-  background: linear-gradient(90deg, #E51923 0%, #FF7A00 100%);
+  background-color: #E51923;
   flex-shrink: 0;
 }
 
@@ -99,16 +99,16 @@ p {
 
 /* Circular CTA arrow button hover */
 .btn-circle-cta:hover .btn-circle-icon {
-  background: linear-gradient(135deg, #E51923 0%, #FF7A00 100%);
-  border-color: transparent;
+  background-color: #E51923;
+  border-color: #E51923;
   color: #ffffff;
 }
 
-/* Red-to-orange Bumjin brand gradient text */
+/* Bumjin red gradient text */
 .text-gradient-red,
 .text-gradient-gold,
 .text-gradient-electric {
-  background: linear-gradient(135deg, #E51923 0%, #FF7A00 100%);
+  background: linear-gradient(135deg, #E51923 0%, #C4141D 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

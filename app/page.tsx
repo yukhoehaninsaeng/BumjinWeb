@@ -280,7 +280,7 @@ function HeroVideo({ lang }: { lang: Lang }) {
                   50M+
                 </span>
                 <div className="text-right text-[12px]">
-                  <p className="text-spark-light font-semibold">▲ Since 1991</p>
+                  <p className="text-brand font-semibold">▲ Since 1991</p>
                   <p className="text-white/70">
                     {lang === "ko" ? "원스톱 ODM/OEM 양산" : "One-Stop ODM/OEM"}
                   </p>
@@ -662,7 +662,7 @@ function BusinessSection({ lang }: { lang: Lang }) {
                     <div className="min-w-0">
                       <span
                         className={`block text-[12px] font-bold tracking-[0.14em] mb-2 tabular-nums ${
-                          isActive ? "text-spark-light" : "text-[#999999]"
+                          isActive ? "text-brand" : "text-[#999999]"
                         }`}
                       >
                         {String(i + 1).padStart(2, "0")}
@@ -713,7 +713,7 @@ function BusinessSection({ lang }: { lang: Lang }) {
                               key={h}
                               className="flex items-start gap-2 text-[13px] text-white/95 leading-snug break-keep"
                             >
-                              <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-spark shrink-0" />
+                              <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-brand shrink-0" />
                               <span>{h}</span>
                             </li>
                           ))}
@@ -734,7 +734,7 @@ function BusinessSection({ lang }: { lang: Lang }) {
                         <Link
                           href={BUSINESS_LINKS[i] ?? "/business"}
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 text-[13px] font-semibold text-spark-light hover:text-white transition-colors whitespace-nowrap"
+                          className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand hover:text-white transition-colors whitespace-nowrap"
                         >
                           <span>{t.more}</span>
                           <ArrowUpRight className="size-4" />
@@ -1043,7 +1043,7 @@ function ProcessSection({ lang }: { lang: Lang }) {
                 <p className="text-[64px] sm:text-[84px] font-light leading-none tracking-tight my-6">
                   {current.step}
                 </p>
-                <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-spark-light">
+                <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand">
                   {current.titleEn}
                 </p>
               </div>
