@@ -3,8 +3,24 @@
 @tailwind utilities;
 
 :root {
-  --foreground: #F5F0E8;
-  --background: #050505;
+  --foreground: #1a1c20;
+  --background: #ffffff;
+
+  /* Bumjin CI: BJ Red + Leaf Orange */
+  --primary: #E51923;
+  --primary-light: #FFF1F2;
+  --spark-orange: #FF7A00;
+  --spark-tint: #FFF5EB;
+  --surface-muted: #f7f7f7;
+  --border-hairline: #eeeeee;
+
+  /* MapLibre popup theming */
+  --popover: #ffffff;
+  --popover-foreground: #1a1c20;
+  --border: #eeeeee;
+  --muted-foreground: #666666;
+  --accent: #f7f7f7;
+  --ring: #E51923;
 }
 
 * {
@@ -16,69 +32,145 @@
 html,
 body {
   max-width: 100vw;
-  overflow-x: hidden;
-  background-color: #050505;
-  color: #F5F0E8;
+  overflow-x: clip;
+  background-color: #ffffff;
+  color: #000000;
+  font-family: "SUIT", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  letter-spacing: -0.02em;
   scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+
+@media (min-width: 1024px) {
+  html,
+  body {
+    scroll-padding-top: 104px;
+  }
+}
+
+h1,
+h2,
+h3,
+p {
+  word-break: keep-all;
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar {
-  width: 4px;
+  width: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #0A0A0F;
+  background: #ffffff;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2E2E42;
-  border-radius: 2px;
+  background: #dddddd;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #C8A84B;
+  background: #E51923;
 }
 
-/* Selection */
+/* Text selection */
 ::selection {
-  background-color: rgba(200, 168, 75, 0.25);
-  color: #F5F0E8;
+  background-color: #1b1d22;
+  color: #ffffff;
 }
 
-/* Gold gradient text utility */
-.text-gradient-gold {
-  background: linear-gradient(135deg, #C8A84B 0%, #E2C97E 50%, #9B7D2A 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+/* Section heading accent removed for clean editorial typography */
+.heading-accent-mark {
+  display: none;
 }
 
-/* Electric blue gradient text */
+/* Clean thin Bumjin red bar for eyebrow tags */
+.bumjin-leaf-dot {
+  display: inline-block;
+  width: 20px;
+  height: 2px;
+  background-color: #E51923;
+  flex-shrink: 0;
+}
+
+/* Glassmorphic OCI hero card */
+.hero-glass-card {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Circular CTA arrow button hover */
+.btn-circle-cta:hover .btn-circle-icon {
+  background-color: #E51923;
+  border-color: #E51923;
+  color: #ffffff;
+}
+
+/* Bumjin red gradient text */
+.text-gradient-red,
+.text-gradient-gold,
 .text-gradient-electric {
-  background: linear-gradient(135deg, #3B82F6 0%, #60A5FA 50%, #1D4ED8 100%);
+  background: linear-gradient(135deg, #E51923 0%, #C4141D 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-}
-
-/* Noise texture overlay */
-.noise-overlay::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-  pointer-events: none;
-  opacity: 0.04;
 }
 
 /* Grid line utility */
 .grid-lines {
   background-image:
-    linear-gradient(rgba(46, 46, 66, 0.3) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(46, 46, 66, 0.3) 1px, transparent 1px);
+    linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
   background-size: 60px 60px;
 }
 
-@layer utilities {
-  .font-fraunces {
-    font-family: var(--font-fraunces), Georgia, serif;
+/* MapLibre popup reset */
+.maplibregl-popup-content {
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.maplibregl-popup-tip {
+  display: none !important;
+}
+.maplibregl-ctrl-attrib {
+  display: none !important;
+}
+
+/* Continuous client CI marquee */
+@keyframes client-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-client-marquee {
+  display: flex;
+  width: max-content;
+  animation: client-marquee 28s linear infinite;
+}
+
+.animate-client-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Accessibility */
+:focus-visible {
+  outline: 2px solid #df0723;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

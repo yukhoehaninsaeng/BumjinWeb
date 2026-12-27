@@ -1,7 +1,6 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  darkMode: "class",
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -10,41 +9,68 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        fraunces: ["var(--font-fraunces)", "Georgia", "serif"],
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        sans: [
+          "SUIT",
+          "Pretendard Variable",
+          "Pretendard",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "system-ui",
+          "Apple SD Gothic Neo",
+          "Noto Sans KR",
+          "Malgun Gothic",
+          "sans-serif",
+        ],
       },
       colors: {
-        midnight: "#050505",
+        /* Bumjin CI Palette: BJ Red + Leaf Orange + Wordmark Charcoal */
+        brand: {
+          DEFAULT: "#E51923",
+          hover: "#C4141D",
+          tint: "#FFF1F2",
+        },
+        spark: {
+          DEFAULT: "#FF7A00",
+          light: "#FF9A3C",
+          tint: "#FFF5EB",
+        },
+        red: {
+          50: "#FFF1F2",
+          100: "#FFE0E2",
+          200: "#FFC6CA",
+          300: "#FF9CA3",
+          400: "#FA626D",
+          500: "#F2303E",
+          600: "#E51923",
+          700: "#C4141D",
+          800: "#A1141B",
+          900: "#85171C",
+          950: "#48070A",
+        },
         charcoal: {
-          DEFAULT: "#1A1A24",
-          light: "#252535",
-          border: "#2E2E42",
+          DEFAULT: "#1B1D22",
+          light: "#2B2E36",
+          border: "#363A45",
         },
-        cream: {
-          DEFAULT: "#F5F0E8",
-          muted: "#C8C0B0",
-          dim: "#8A8070",
+        primary: {
+          DEFAULT: "#E51923",
+          light: "#FFF1F2",
+          dark: "#C4141D",
         },
-        gold: {
-          DEFAULT: "#C8A84B",
-          light: "#E2C97E",
-          dark: "#9B7D2A",
-        },
-        electric: {
-          DEFAULT: "#3B82F6",
-          dark: "#1D4ED8",
-          glow: "#60A5FA",
-        },
+      },
+      maxWidth: {
+        container: "1920px",
+        editorial: "1760px",
       },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "gradient-conic":
           "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
+        "bumjin-gradient": "linear-gradient(135deg, #E51923 0%, #FF7A00 100%)",
       },
       animation: {
         "fade-up": "fadeUp 0.6s ease-out forwards",
         "fade-in": "fadeIn 0.8s ease-out forwards",
-        "pulse-gold": "pulseGold 2s ease-in-out infinite",
       },
       keyframes: {
         fadeUp: {
@@ -54,10 +80,6 @@ const config: Config = {
         fadeIn: {
           "0%": { opacity: "0" },
           "100%": { opacity: "1" },
-        },
-        pulseGold: {
-          "0%, 100%": { opacity: "1" },
-          "50%": { opacity: "0.5" },
         },
       },
     },
