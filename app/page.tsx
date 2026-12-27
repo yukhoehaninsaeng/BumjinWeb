@@ -1578,6 +1578,12 @@ function Footer({ lang }: { lang: Lang }) {
                 >
                   {lang === "ko" ? "개인정보처리방침 · NDA" : "Privacy & NDA"}
                 </a>
+                <Link
+                  href="/ethics"
+                  className="text-black font-semibold underline underline-offset-4 hover:text-brand"
+                >
+                  {lang === "ko" ? "윤리경영 · 사이버 신문고" : "Ethics & Hotline"}
+                </Link>
                 <span className="text-[#999999]">
                   © {new Date().getFullYear()} {t.copyright}
                 </span>

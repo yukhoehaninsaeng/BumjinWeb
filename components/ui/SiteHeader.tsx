@@ -67,6 +67,7 @@ const MENU_DATA: Record<
           { label: "비전 · 핵심가치", href: "/company#vision" },
           { label: "범진 그룹", href: "/company#group" },
           { label: "연혁", href: "/company#history" },
+          { label: "윤리경영", href: "/ethics" },
           { label: "찾아오시는 길", href: "/company#location" },
         ],
       },
@@ -105,6 +106,7 @@ const MENU_DATA: Record<
         href: "/#contact",
         items: [
           { label: "비즈니스 문의", href: "/#contact" },
+          { label: "사이버 신문고 (윤리제보)", href: "/ethics#report" },
           {
             label: "채용정보",
             href: "https://bumjin.career.greetinghr.com/ko/home",
@@ -131,6 +133,7 @@ const MENU_DATA: Record<
           { label: "Vision & Core Values", href: "/company#vision" },
           { label: "Bumjin Group", href: "/company#group" },
           { label: "History", href: "/company#history" },
+          { label: "Ethics & Compliance", href: "/ethics" },
           { label: "Location", href: "/company#location" },
         ],
       },
@@ -169,6 +172,7 @@ const MENU_DATA: Record<
         href: "/#contact",
         items: [
           { label: "Business Inquiry", href: "/#contact" },
+          { label: "Ethics Hotline", href: "/ethics#report" },
           {
             label: "Careers",
             href: "https://bumjin.career.greetinghr.com/ko/home",
@@ -195,6 +199,7 @@ const MENU_DATA: Record<
           { label: "愿景 · 核心价值", href: "/company#vision" },
           { label: "凡真集团", href: "/company#group" },
           { label: "发展历程", href: "/company#history" },
+          { label: "伦理经营", href: "/ethics" },
           { label: "交通指南", href: "/company#location" },
         ],
       },
@@ -233,6 +238,7 @@ const MENU_DATA: Record<
         href: "/#contact",
         items: [
           { label: "业务咨询", href: "/#contact" },
+          { label: "伦理举报中心", href: "/ethics#report" },
           {
             label: "招聘信息",
             href: "https://bumjin.career.greetinghr.com/ko/home",
@@ -259,6 +265,7 @@ const MENU_DATA: Record<
           { label: "ビジョン · コアバリュー", href: "/company#vision" },
           { label: "ボムジングループ", href: "/company#group" },
           { label: "沿革", href: "/company#history" },
+          { label: "倫理経営", href: "/ethics" },
           { label: "アクセス", href: "/company#location" },
         ],
       },
@@ -297,6 +304,7 @@ const MENU_DATA: Record<
         href: "/#contact",
         items: [
           { label: "ビジネス相談", href: "/#contact" },
+          { label: "倫理通報窓口", href: "/ethics#report" },
           {
             label: "採用情報",
             href: "https://bumjin.career.greetinghr.com/ko/home",

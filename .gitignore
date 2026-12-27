@@ -20,3 +20,9 @@ next-env.d.ts
 *.pem
 .vscode/
 tsconfig.tsbuildinfo
+
+# Runtime ethics hotline data & credentials (never commit)
+data/ethics-reports.json
+data/ethics-mail-config.json
+data/ethics-auth.json
+data/ethics-uploads/

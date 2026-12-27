@@ -21,7 +21,9 @@ import {
   Building2,
   Globe2,
   Users,
+  Mail,
 } from "lucide-react";
+import { EthicsMailSettings } from "@/components/admin/EthicsMailSettings";
 import type {
   SiteContent,
   ProcessStepContent,
@@ -1078,7 +1080,7 @@ function CompanyEditor({
 
 /* ── 메인 AdminDashboard ─────────────────────── */
 
-type NavSection = "home" | "business" | "company" | "global" | "clients" | "images";
+type NavSection = "home" | "business" | "company" | "global" | "clients" | "images" | "ethics";
 type HomeTab = "process" | "capabilities";
 type BusinessTab = "electronics" | "molding" | "startup";
 
@@ -1223,13 +1225,14 @@ export default function AdminDashboard({
     });
   }
 
-  const navItems: { id: NavSection; label: string; icon: React.ReactNode }[] = [
-    { id: "home",     label: "홈페이지",   icon: <Home className="size-4" /> },
-    { id: "business", label: "사업영역",   icon: <Briefcase className="size-4" /> },
-    { id: "company",  label: "회사 소개",  icon: <Building2 className="size-4" /> },
-    { id: "global",   label: "글로벌",     icon: <Globe2 className="size-4" /> },
-    { id: "clients",  label: "고객사",     icon: <Users className="size-4" /> },
+  const navItems: { id: NavSection; label: string; icon: React.ReactNode; badge?: number }[] = [
+    { id: "home",     label: "홈페이지",    icon: <Home className="size-4" /> },
+    { id: "business", label: "사업영역",    icon: <Briefcase className="size-4" /> },
+    { id: "company",  label: "회사 소개",   icon: <Building2 className="size-4" /> },
+    { id: "global",   label: "글로벌",      icon: <Globe2 className="size-4" /> },
+    { id: "clients",  label: "고객사",      icon: <Users className="size-4" /> },
     { id: "images",   label: "이미지 관리", icon: <ImageIcon className="size-4" /> },
+    { id: "ethics",   label: "윤리 메일 설정", icon: <Mail className="size-4" /> },
   ];
 
   const businessTabs: { id: BusinessTab; label: string; index: string }[] = [
@@ -1296,14 +1299,27 @@ export default function AdminDashboard({
               <button
                 key={item.id}
                 onClick={() => setNav(item.id)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-[13px] font-medium transition-colors text-left ${
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-[13px] font-medium transition-colors text-left ${
                   nav === item.id
                     ? "bg-[#C0392B] text-white"
                     : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                 }`}
               >
-                {item.icon}
-                {item.label}
+                <span className="flex items-center gap-2.5 min-w-0 truncate">
+                  {item.icon}
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {typeof item.badge === "number" && item.badge > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 text-[10px] font-bold rounded-full shrink-0 ${
+                      nav === item.id
+                        ? "bg-white text-[#C0392B]"
+                        : "bg-[#C0392B] text-white"
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
               </button>
             ))}
           </nav>
@@ -1588,6 +1604,9 @@ export default function AdminDashboard({
               </div>
             </div>
           )}
+
+          {/* ── 윤리경영 자동 메일 설정 (제보 열람은 /ethics-admin 으로 분리) ── */}
+          {nav === "ethics" && <EthicsMailSettings onNotify={showToast} />}
 
         </main>
       </div>

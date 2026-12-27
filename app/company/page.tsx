@@ -46,17 +46,17 @@ const SUB_NAV_IDS = ["overview", "ceo", "vision", "group", "history", "location"
 
 function SubNav({ active, items }: { active: string; items: { id: string; label: string }[] }) {
   return (
-    <nav className="sticky top-[72px] z-40 bg-white/95 backdrop-blur-sm border-b border-gray-100">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+    <nav className="sticky top-[68px] lg:top-[96px] z-30 bg-white border-b border-[#eeeeee]">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-10">
         <div className="flex items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {items.map(({ id, label }) => (
             <a
               key={id}
               href={`#${id}`}
-              className={`shrink-0 px-5 py-4 text-[12px] font-medium tracking-wide transition-colors border-b-[1.5px] ${
+              className={`shrink-0 px-4 sm:px-5 py-4 text-[13px] font-semibold tracking-tight whitespace-nowrap transition-colors border-b-2 ${
                 active === id
-                  ? "border-gray-900 text-gray-900"
-                  : "border-transparent text-gray-400 hover:text-gray-700"
+                  ? "border-brand text-brand"
+                  : "border-transparent text-[#666666] hover:text-black"
               }`}
             >
               {label}
@@ -88,7 +88,7 @@ function OverviewSection({
     : t.headlineLines;
 
   return (
-    <section id="overview" className="bg-white">
+    <section id="overview" className="bg-white scroll-mt-[132px] lg:scroll-mt-[156px]">
       {/* Intro */}
       <div className="mx-auto max-w-7xl px-6 lg:px-10 pt-28 pb-20 lg:pt-36 lg:pb-28">
         <FadeIn>

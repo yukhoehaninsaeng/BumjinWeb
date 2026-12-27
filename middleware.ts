@@ -10,9 +10,16 @@ export function middleware(req: NextRequest) {
     }
   }
 
+  if (pathname.startsWith("/ethics-admin/dashboard")) {
+    const token = req.cookies.get("bj_ethics_admin")?.value;
+    if (!token) {
+      return NextResponse.redirect(new URL("/ethics-admin", req.url));
+    }
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/webadmin777/dashboard/:path*"],
+  matcher: ["/webadmin777/dashboard/:path*", "/ethics-admin/dashboard/:path*"],
 };
