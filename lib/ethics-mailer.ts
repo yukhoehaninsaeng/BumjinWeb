@@ -4,6 +4,8 @@ import { readEthicsMailConfig } from "@/lib/ethics-mail-config";
 
 export const ETHICS_NOTIFY_EMAIL =
   process.env.ETHICS_NOTIFY_EMAIL || "legal@bumjin.net";
+export const CONTACT_NOTIFY_EMAIL =
+  process.env.CONTACT_NOTIFY_EMAIL || "odm_sales@bumjin.net";
 
 export interface EmailDeliveryResult {
   status: "sent" | "pending_config" | "failed";
@@ -39,11 +41,21 @@ async function dispatchEmail(payload: {
   subject: string;
   text: string;
   html: string;
+  toOverride?: string;
+  fromOverride?: string;
+  replyTo?: string;
+  enabledOverride?: boolean;
 }): Promise<EmailDeliveryResult> {
   const cfg = readEthicsMailConfig();
-  const to = cfg.notifyEmail || ETHICS_NOTIFY_EMAIL;
+  const to = (payload.toOverride || cfg.notifyEmail || ETHICS_NOTIFY_EMAIL).trim();
+  const recipients = to
+    .split(/[,;\s]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const isEnabled =
+    payload.enabledOverride !== undefined ? payload.enabledOverride : cfg.enabled;
 
-  if (!cfg.enabled || cfg.provider === "disabled") {
+  if (!isEnabled || cfg.provider === "disabled") {
     return {
       status: "pending_config",
       provider: "none",
@@ -55,7 +67,9 @@ async function dispatchEmail(payload: {
   if (cfg.provider === "resend" && cfg.resendApiKey) {
     try {
       const from =
-        cfg.fromEmail || "Bumjin Ethics Hotline <onboarding@resend.dev>";
+        payload.fromOverride ||
+        cfg.fromEmail ||
+        "Bumjin Notification <onboarding@resend.dev>";
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -64,7 +78,8 @@ async function dispatchEmail(payload: {
         },
         body: JSON.stringify({
           from,
-          to: [to],
+          to: recipients.length ? recipients : [to],
+          ...(payload.replyTo ? { reply_to: payload.replyTo } : {}),
           subject: payload.subject,
           text: payload.text,
           html: payload.html,
@@ -103,10 +118,14 @@ async function dispatchEmail(payload: {
           pass: cfg.smtpPass,
         },
       });
-      const from = cfg.fromEmail || `범진 윤리경영사무국 <${cfg.smtpUser}>`;
+      const from =
+        payload.fromOverride ||
+        cfg.fromEmail ||
+        `범진전자 알림 <${cfg.smtpUser}>`;
       await transporter.sendMail({
         from,
-        to,
+        to: recipients.length ? recipients.join(", ") : to,
+        ...(payload.replyTo ? { replyTo: payload.replyTo } : {}),
         subject: payload.subject,
         text: payload.text,
         html: payload.html,
@@ -123,13 +142,13 @@ async function dispatchEmail(payload: {
   }
 
   console.info(
-    `[Ethics Mailer] Mail settings incomplete. Target=${to}, Subject=${payload.subject}`
+    `[Mail Dispatcher] Mail settings incomplete. Target=${to}, Subject=${payload.subject}`
   );
   return {
     status: "pending_config",
     provider: "none",
     to,
-    error: "웹 관리자(/webadmin777)의 '윤리 메일 설정'에서 SMTP 또는 Resend API를 설정해 주세요.",
+    error: "웹 관리자(/webadmin777)의 '자동 메일 설정'에서 SMTP 또는 Resend API를 설정해 주세요.",
   };
 }
 
@@ -292,5 +311,157 @@ export async function sendTestEthicsEmail(): Promise<EmailDeliveryResult> {
         </div>
       </div>
     `,
+  });
+}
+
+export interface ContactInquiryPayload {
+  firstName: string;
+  lastName: string;
+  company: string;
+  email: string;
+  phone?: string;
+  category: string;
+  brief: string;
+  ndaAccepted: boolean;
+}
+
+const CONTACT_CATEGORY_LABELS: Record<string, string> = {
+  electronics: "전자부문 (사운드바 · 스피커 ODM/OEM)",
+  molding: "금형 · 성형부문 (정밀금형 · 사출성형)",
+  rnd: "자사브랜드 · R&D 협력",
+  startup: "스타트업부문 (개발·양산 지원)",
+  other: "기타 일반문의",
+};
+
+export async function sendContactInquiryEmail(
+  inquiry: ContactInquiryPayload
+): Promise<EmailDeliveryResult> {
+  const cfg = readEthicsMailConfig();
+  const baseUrl = getSiteBaseUrl();
+  const now = formatKstDateTime(new Date().toISOString());
+  const fullName = `${inquiry.lastName} ${inquiry.firstName}`.trim();
+  const categoryLabel =
+    CONTACT_CATEGORY_LABELS[inquiry.category] || inquiry.category;
+
+  const subject = `[범진전자 홈페이지 문의] ${inquiry.company} — ${categoryLabel}`;
+  const replyHref = `mailto:${encodeURIComponent(inquiry.email)}?subject=${encodeURIComponent(`Re: [범진전자] ${inquiry.company} 문의 회신`)}`;
+
+  const text = [
+    "범진전자 공식 웹사이트를 통해 신규 비즈니스 문의가 접수되었습니다.",
+    "",
+    `• 접수일시: ${now}`,
+    `• 문의부문: ${categoryLabel}`,
+    `• 회사/기관명: ${inquiry.company}`,
+    `• 담당자명: ${fullName}`,
+    `• 이메일: ${inquiry.email}`,
+    `• 연락처: ${inquiry.phone || "-"}`,
+    `• NDA 동의: ${inquiry.ndaAccepted ? "동의함" : "미동의"}`,
+    "",
+    "[프로젝트 / 문의 내용]",
+    inquiry.brief,
+    "",
+    `▶ 범진전자 웹사이트: ${baseUrl}`,
+  ].join("\n");
+
+  const html = `
+    <div style="font-family: 'Malgun Gothic', -apple-system, sans-serif; max-width: 640px; margin: 0 auto; color: #111; border: 1px solid #e5e5e5; background: #ffffff;">
+      <div style="height: 4px; background: #E51923;"></div>
+      <div style="padding: 28px 32px;">
+        <p style="font-size: 11px; letter-spacing: 0.14em; color: #E51923; font-weight: 700; margin: 0 0 6px;">BUMJIN BUSINESS INQUIRY</p>
+        <h2 style="margin: 0 0 18px; font-size: 20px;">신규 비즈니스 문의 접수 안내</h2>
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px;">
+          <tr><td style="padding: 8px 0; border-top: 1px solid #eee; color: #666; width: 120px;">접수일시</td><td style="padding: 8px 0; border-top: 1px solid #eee;">${escapeHtml(now)}</td></tr>
+          <tr><td style="padding: 8px 0; border-top: 1px solid #eee; color: #666;">문의부문</td><td style="padding: 8px 0; border-top: 1px solid #eee; font-weight: 700;">${escapeHtml(categoryLabel)}</td></tr>
+          <tr><td style="padding: 8px 0; border-top: 1px solid #eee; color: #666;">회사/기관명</td><td style="padding: 8px 0; border-top: 1px solid #eee; font-weight: 700;">${escapeHtml(inquiry.company)}</td></tr>
+          <tr><td style="padding: 8px 0; border-top: 1px solid #eee; color: #666;">담당자명</td><td style="padding: 8px 0; border-top: 1px solid #eee;">${escapeHtml(fullName)}</td></tr>
+          <tr><td style="padding: 8px 0; border-top: 1px solid #eee; color: #666;">이메일</td><td style="padding: 8px 0; border-top: 1px solid #eee;"><a href="mailto:${escapeHtml(inquiry.email)}" style="color: #E51923; text-decoration: none;">${escapeHtml(inquiry.email)}</a></td></tr>
+          <tr><td style="padding: 8px 0; border-top: 1px solid #eee; color: #666;">연락처</td><td style="padding: 8px 0; border-top: 1px solid #eee;">${escapeHtml(inquiry.phone || "-")}</td></tr>
+          <tr><td style="padding: 8px 0; border-top: 1px solid #eee; color: #666;">NDA 동의</td><td style="padding: 8px 0; border-top: 1px solid #eee;">${inquiry.ndaAccepted ? "동의함" : "미동의"}</td></tr>
+        </table>
+        <div style="background: #f8f9fb; border: 1px solid #e5e5e5; padding: 16px 20px; margin-bottom: 22px;">
+          <p style="font-size: 12px; font-weight: 700; color: #555; margin: 0 0 8px;">프로젝트 / 문의 내용</p>
+          <p style="font-size: 13px; line-height: 1.7; margin: 0; white-space: pre-wrap;">${escapeHtml(inquiry.brief)}</p>
+        </div>
+
+        <table role="presentation" cellspacing="0" cellpadding="0" style="margin: 0 0 18px;">
+          <tr>
+            <td style="background: #E51923; border-radius: 3px;">
+              <a href="${replyHref}" style="display: inline-block; padding: 12px 22px; font-size: 13px; font-weight: 700; color: #ffffff; text-decoration: none;">
+                문의자에게 바로 답장하기 &rarr;
+              </a>
+            </td>
+            <td style="width: 10px;"></td>
+            <td style="background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 3px;">
+              <a href="${escapeHtml(baseUrl)}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 11px 18px; font-size: 13px; font-weight: 600; color: #111827; text-decoration: none;">
+                웹사이트 바로가기
+              </a>
+            </td>
+          </tr>
+        </table>
+
+        <p style="font-size: 12px; color: #666; line-height: 1.6; margin: 0;">
+          메일 클라이언트에서 <strong>답장(Reply)</strong>을 누르시면 문의자 이메일(${escapeHtml(inquiry.email)})로 바로 회신됩니다.
+        </p>
+      </div>
+    </div>
+  `;
+
+  return dispatchEmail({
+    subject,
+    text,
+    html,
+    toOverride: cfg.contactNotifyEmail || CONTACT_NOTIFY_EMAIL,
+    fromOverride: cfg.contactFromEmail || undefined,
+    replyTo: inquiry.email,
+    enabledOverride: cfg.contactEnabled,
+  });
+}
+
+export async function sendTestContactEmail(): Promise<EmailDeliveryResult> {
+  const cfg = readEthicsMailConfig();
+  const baseUrl = getSiteBaseUrl();
+  const now = formatKstDateTime(new Date().toISOString());
+
+  return dispatchEmail({
+    subject: "[범진전자] 홈페이지 비즈니스 문의 자동 메일 테스트",
+    text: [
+      "범진전자 공식 홈페이지 문의하기(/#contact) 자동 메일 알림 테스트입니다.",
+      `발송 시각: ${now}`,
+      "정상적으로 수신되었다면 비즈니스 문의 자동 메일 설정이 완료된 것입니다.",
+      "",
+      `▶ 범진전자 웹사이트: ${baseUrl}`,
+    ].join("\n"),
+    html: `
+      <div style="font-family: 'Malgun Gothic', sans-serif; max-width: 540px; border: 1px solid #e5e5e5; background: #ffffff;">
+        <div style="height: 4px; background: #E51923;"></div>
+        <div style="padding: 24px 28px;">
+          <p style="font-size: 11px; letter-spacing: 0.14em; color: #E51923; font-weight: 700; margin: 0 0 6px;">BUMJIN BUSINESS INQUIRY</p>
+          <h3 style="margin: 0 0 12px; font-size: 18px;">비즈니스 문의 자동 메일 알림 테스트</h3>
+          <p style="font-size: 13px; color: #444; line-height: 1.7; margin: 0 0 20px;">
+            범진전자 홈페이지 문의하기(<code>/#contact</code>)의 자동 알림 메일 테스트입니다.<br/>
+            이 메일이 정상적으로 수신되었다면 <strong>문의하기 자동 메일이 정상 연동</strong>된 것입니다.
+          </p>
+          <table role="presentation" cellspacing="0" cellpadding="0" style="margin: 0 0 18px;">
+            <tr>
+              <td style="background: #E51923; border-radius: 3px;">
+                <a href="${escapeHtml(baseUrl)}/#contact" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 11px 20px; font-size: 13px; font-weight: 700; color: #ffffff; text-decoration: none;">
+                  문의하기 페이지 바로가기 &rarr;
+                </a>
+              </td>
+              <td style="width: 10px;"></td>
+              <td style="background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 3px;">
+                <a href="${escapeHtml(baseUrl)}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 10px 16px; font-size: 13px; font-weight: 600; color: #111827; text-decoration: none;">
+                  웹사이트 바로가기
+                </a>
+              </td>
+            </tr>
+          </table>
+          <p style="font-size: 12px; color: #888; margin: 0;">발송 시각: ${escapeHtml(now)}</p>
+        </div>
+      </div>
+    `,
+    toOverride: cfg.contactNotifyEmail || CONTACT_NOTIFY_EMAIL,
+    fromOverride: cfg.contactFromEmail || undefined,
+    enabledOverride: cfg.contactEnabled,
   });
 }

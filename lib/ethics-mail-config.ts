@@ -15,6 +15,9 @@ export interface EthicsMailConfig {
   provider: MailProvider;
   notifyEmail: string;
   fromEmail: string;
+  contactEnabled: boolean;
+  contactNotifyEmail: string;
+  contactFromEmail: string;
   smtpHost: string;
   smtpPort: number;
   smtpSecure: boolean;
@@ -29,6 +32,9 @@ export interface SafeEthicsMailConfig {
   provider: MailProvider;
   notifyEmail: string;
   fromEmail: string;
+  contactEnabled: boolean;
+  contactNotifyEmail: string;
+  contactFromEmail: string;
   smtpHost: string;
   smtpPort: number;
   smtpSecure: boolean;
@@ -49,6 +55,10 @@ function envFallbackConfig(): EthicsMailConfig {
     notifyEmail: process.env.ETHICS_NOTIFY_EMAIL || "legal@bumjin.net",
     fromEmail:
       process.env.ETHICS_FROM_EMAIL || "범진 윤리경영사무국 <legal@bumjin.net>",
+    contactEnabled: hasResend || hasSmtp,
+    contactNotifyEmail:
+      process.env.CONTACT_NOTIFY_EMAIL || "odm_sales@bumjin.net",
+    contactFromEmail: process.env.CONTACT_FROM_EMAIL || "",
     smtpHost: process.env.SMTP_HOST || "",
     smtpPort: Number(process.env.SMTP_PORT || 587),
     smtpSecure: process.env.SMTP_SECURE === "true",
@@ -66,6 +76,21 @@ export function readEthicsMailConfig(): EthicsMailConfig {
     return {
       ...fallback,
       ...saved,
+      contactEnabled:
+        typeof saved.contactEnabled === "boolean"
+          ? saved.contactEnabled
+          : typeof saved.enabled === "boolean"
+            ? saved.enabled
+            : fallback.contactEnabled,
+      contactNotifyEmail:
+        typeof saved.contactNotifyEmail === "string" &&
+        saved.contactNotifyEmail.trim()
+          ? saved.contactNotifyEmail.trim()
+          : fallback.contactNotifyEmail,
+      contactFromEmail:
+        typeof saved.contactFromEmail === "string"
+          ? saved.contactFromEmail.trim()
+          : fallback.contactFromEmail,
       smtpPort: Number(saved.smtpPort || fallback.smtpPort || 587),
     };
   } catch {
@@ -94,6 +119,19 @@ export function writeEthicsMailConfig(
       typeof incoming.fromEmail === "string"
         ? incoming.fromEmail.trim()
         : current.fromEmail,
+    contactEnabled:
+      typeof incoming.contactEnabled === "boolean"
+        ? incoming.contactEnabled
+        : current.contactEnabled,
+    contactNotifyEmail:
+      typeof incoming.contactNotifyEmail === "string" &&
+      incoming.contactNotifyEmail.trim()
+        ? incoming.contactNotifyEmail.trim()
+        : current.contactNotifyEmail || "odm_sales@bumjin.net",
+    contactFromEmail:
+      typeof incoming.contactFromEmail === "string"
+        ? incoming.contactFromEmail.trim()
+        : current.contactFromEmail,
     smtpHost:
       typeof incoming.smtpHost === "string"
         ? incoming.smtpHost.trim()
@@ -134,6 +172,9 @@ export function toSafeMailConfig(c: EthicsMailConfig): SafeEthicsMailConfig {
     provider: c.provider,
     notifyEmail: c.notifyEmail,
     fromEmail: c.fromEmail,
+    contactEnabled: c.contactEnabled,
+    contactNotifyEmail: c.contactNotifyEmail,
+    contactFromEmail: c.contactFromEmail,
     smtpHost: c.smtpHost,
     smtpPort: c.smtpPort,
     smtpSecure: c.smtpSecure,

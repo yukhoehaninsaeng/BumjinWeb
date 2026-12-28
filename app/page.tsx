@@ -1327,7 +1327,57 @@ function FormField({
 function ContactSection({ lang }: { lang: Lang }) {
   const t = translations[lang].contact;
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [ndaAccepted, setNdaAccepted] = useState(false);
+
+  async function handleContactSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (submitting) return;
+    setSubmitError(null);
+    setSubmitting(true);
+
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName: String(fd.get("fname") || ""),
+          lastName: String(fd.get("lname") || ""),
+          company: String(fd.get("company") || ""),
+          email: String(fd.get("email") || ""),
+          phone: String(fd.get("phone") || ""),
+          category: String(fd.get("category") || ""),
+          brief: String(fd.get("brief") || ""),
+          ndaAccepted,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setSubmitError(
+          data.error ||
+            (lang === "ko"
+              ? "문의 접수 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
+              : "Failed to submit your inquiry. Please try again.")
+        );
+        return;
+      }
+      form.reset();
+      setNdaAccepted(false);
+      setSubmitted(true);
+    } catch {
+      setSubmitError(
+        lang === "ko"
+          ? "네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
+          : "Network error. Please try again later."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <section id="contact" className="bg-white py-20 lg:py-28">
@@ -1448,13 +1498,17 @@ function ContactSection({ lang }: { lang: Lang }) {
                   <p className="text-[#555555] text-[14px] leading-relaxed max-w-sm">
                     {t.form.successBody}
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitted(false)}
+                    className="mt-6 text-[13px] font-semibold text-black border border-[#dddddd] bg-white hover:border-black px-5 py-2.5 transition-colors"
+                  >
+                    {lang === "ko" ? "추가 문의 작성하기" : "Send Another Inquiry"}
+                  </button>
                 </div>
               ) : (
                 <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setSubmitted(true);
-                  }}
+                  onSubmit={handleContactSubmit}
                   className="space-y-5 bg-white border border-[#eeeeee] p-6 sm:p-9"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1502,6 +1556,7 @@ function ContactSection({ lang }: { lang: Lang }) {
                     </label>
                     <select
                       id="category"
+                      name="category"
                       className="w-full h-11 bg-white border border-[#dddddd] text-black text-[14px] px-4 focus:outline-none focus:border-black transition-colors"
                       required
                     >
@@ -1541,6 +1596,7 @@ function ContactSection({ lang }: { lang: Lang }) {
                     </label>
                     <textarea
                       id="brief"
+                      name="brief"
                       rows={4}
                       placeholder={t.form.briefPlaceholder}
                       className="w-full bg-white border border-[#dddddd] text-black text-[14px] p-4 focus:outline-none focus:border-black transition-colors resize-none placeholder:text-[#999999]"
@@ -1561,11 +1617,24 @@ function ContactSection({ lang }: { lang: Lang }) {
                     </span>
                   </label>
 
+                  {submitError && (
+                    <div className="p-3.5 text-[13px] bg-red-50 border border-red-200 text-red-700">
+                      {submitError}
+                    </div>
+                  )}
+
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-2 text-[14px] font-semibold text-white bg-brand hover:bg-brand-hover py-4 transition-colors"
+                    disabled={submitting}
+                    className="w-full inline-flex items-center justify-center gap-2 text-[14px] font-semibold text-white bg-brand hover:bg-brand-hover py-4 transition-colors disabled:opacity-60"
                   >
-                    <span>{t.form.submit}</span>
+                    <span>
+                      {submitting
+                        ? lang === "ko"
+                          ? "문의 전송 중..."
+                          : "Sending..."
+                        : t.form.submit}
+                    </span>
                     <ChevronRight className="size-4" />
                   </button>
                 </form>

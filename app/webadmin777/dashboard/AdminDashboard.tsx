@@ -1232,7 +1232,7 @@ export default function AdminDashboard({
     { id: "global",   label: "글로벌",      icon: <Globe2 className="size-4" /> },
     { id: "clients",  label: "고객사",      icon: <Users className="size-4" /> },
     { id: "images",   label: "이미지 관리", icon: <ImageIcon className="size-4" /> },
-    { id: "ethics",   label: "윤리 메일 설정", icon: <Mail className="size-4" /> },
+    { id: "ethics",   label: "자동 메일 설정", icon: <Mail className="size-4" /> },
   ];
 
   const businessTabs: { id: BusinessTab; label: string; index: string }[] = [
