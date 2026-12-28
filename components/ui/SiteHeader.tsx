@@ -6,15 +6,11 @@ import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowUpRight,
   ChevronDown,
-  Download,
   ExternalLink,
   Globe,
-  MapPin,
   Menu,
   X,
-  Zap,
 } from "lucide-react";
 import { type Lang } from "@/lib/translations";
 import { useLang } from "@/lib/hooks/useLang";
@@ -324,7 +320,6 @@ export function SiteHeader() {
   const [megaOpen, setMegaOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [sitemapOpen, setSitemapOpen] = useState(false);
-  const [nowOpen, setNowOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
 
   const menu = MENU_DATA[lang];
@@ -364,7 +359,7 @@ export function SiteHeader() {
             : "bg-white border-b border-[#eeeeee]"
         }`}
       >
-        <nav className="mx-auto max-w-[1920px] px-4 sm:px-6 lg:px-12 xl:px-20 h-[68px] lg:h-[96px] flex lg:grid lg:grid-cols-[180px_minmax(0,1fr)_220px] items-center justify-between gap-4">
+        <nav className="mx-auto max-w-[1920px] px-4 sm:px-6 lg:px-12 xl:px-20 h-[68px] lg:h-[96px] flex lg:grid lg:grid-cols-[180px_minmax(0,1fr)_180px] items-center justify-between gap-4">
           {/* Original Bumjin Company Icon */}
           <Link href="/" className="shrink-0 flex items-center">
             <Image
@@ -418,24 +413,8 @@ export function SiteHeader() {
             })}
           </ul>
 
-          {/* Right utilities: QUICK HUB + Language + Sitemap */}
-          <div className="flex items-center justify-end gap-2 sm:gap-4 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setSitemapOpen(false);
-                setNowOpen(true);
-              }}
-              className={`hidden sm:inline-flex items-center gap-1.5 text-[13px] xl:text-[14px] font-bold tracking-tight whitespace-nowrap transition-colors ${
-                isTransparent
-                  ? "text-white hover:text-brand"
-                  : "text-black hover:text-brand"
-              }`}
-            >
-              <Zap className="size-4 fill-brand text-brand shrink-0" />
-              <span>QUICK HUB</span>
-            </button>
-
+          {/* Right utilities: Language + Sitemap */}
+          <div className="flex items-center justify-end gap-2 sm:gap-3 shrink-0">
             {/* Language selector */}
             <div className="relative">
               <button
@@ -511,7 +490,7 @@ export function SiteHeader() {
               transition={{ duration: 0.18 }}
               className="hidden lg:block bg-white border-t border-[#eeeeee] border-b border-[#eeeeee] shadow-[0_24px_48px_rgba(0,0,0,0.08)]"
             >
-              <div className="mx-auto max-w-[1920px] px-12 xl:px-20 grid grid-cols-[180px_minmax(0,1fr)_220px] gap-4">
+              <div className="mx-auto max-w-[1920px] px-12 xl:px-20 grid grid-cols-[180px_minmax(0,1fr)_180px] gap-4">
                 <div aria-hidden="true" />
                 <div className="grid grid-cols-5 w-full max-w-[820px] mx-auto">
                   {menu.categories.map((cat) => {
@@ -566,157 +545,6 @@ export function SiteHeader() {
           )}
         </AnimatePresence>
       </header>
-
-      {/* OCI-Style BUMJIN NOW Slide-Over Quick Drawer */}
-      <AnimatePresence>
-        {nowOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setNowOpen(false)}
-              className="fixed inset-0 z-50 bg-black/50"
-            />
-            <motion.aside
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-[520px] bg-white shadow-[0_0_50px_rgba(0,0,0,0.2)] flex flex-col overflow-y-auto"
-            >
-              <div className="px-6 sm:px-8 py-6 border-b border-[#eeeeee] flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Zap className="size-5 fill-brand text-brand" />
-                  <span className="text-[18px] font-bold tracking-tight text-black">
-                    QUICK HUB
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setNowOpen(false)}
-                  aria-label={menu.closeLabel}
-                  className="w-10 h-10 rounded-full border border-[#eeeeee] flex items-center justify-center text-black hover:border-brand hover:text-brand transition-colors"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
-
-              <div className="p-6 sm:p-8 space-y-7 flex-1">
-                <div className="border-b border-[#eeeeee] pb-6">
-                  <div className="flex items-center justify-between text-[13px] mb-2">
-                    <span className="font-semibold text-black">
-                      {lang === "ko" ? "글로벌 생산 역량" : "Global Capacity"}
-                    </span>
-                    <span className="text-[#999999]">Since 1991 · 8 Sites</span>
-                  </div>
-                  <div className="flex items-baseline gap-3 flex-wrap">
-                    <span className="text-[40px] font-semibold leading-none text-black">
-                      50M+
-                    </span>
-                    <span className="text-[13px] font-semibold text-brand">
-                      ▲ {lang === "ko" ? "연간 출하량 · 6개국 거점" : "Annual Units · 6 Countries"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="space-y-2.5">
-                  <p className="text-[13px] font-semibold text-black">
-                    {lang === "ko" ? "주요 자료 다운로드" : "Downloads"}
-                  </p>
-                  <a
-                    href="https://drive.google.com/file/d/1AgTHbT-8cOA8aY0oUcxPmB6OSDs0g3Fw/view?usp=sharing"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between bg-[#f7f7f7] hover:bg-brand hover:text-white px-5 h-[56px] text-[14px] font-medium transition-colors"
-                  >
-                    <span>Brochure Download</span>
-                    <Download className="size-4 shrink-0" />
-                  </a>
-                  <a
-                    href="https://drive.google.com/file/d/1OMeKEWeAUa3uC3UYUXJz3uirCXcg57UE/view?usp=sharing"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between bg-[#f7f7f7] hover:bg-brand hover:text-white px-5 h-[56px] text-[14px] font-medium transition-colors"
-                  >
-                    <span>CES2025 Catalogue</span>
-                    <Download className="size-4 shrink-0" />
-                  </a>
-                </div>
-
-                <div className="space-y-3">
-                  <p className="text-[13px] font-semibold text-black">
-                    {lang === "ko" ? "주요 사업부 바로가기" : "Business Divisions"}
-                  </p>
-                  <div className="divide-y divide-[#eeeeee] border-y border-[#eeeeee]">
-                    {[
-                      {
-                        label:
-                          lang === "ko"
-                            ? "전자사업부 (사운드바 · 스피커 ODM/OEM)"
-                            : "Electronics Division (ODM/OEM)",
-                        href: "/business/electronics",
-                      },
-                      {
-                        label:
-                          lang === "ko"
-                            ? "금형 · 사출사업부 (정밀 금형 · 사출)"
-                            : "Mold & Injection Division",
-                        href: "/business/molding",
-                      },
-                      {
-                        label:
-                          lang === "ko"
-                            ? "스타트업 랩 (개발 · 양산 지원)"
-                            : "Startup Lab",
-                        href: "/business/startup",
-                      },
-                    ].map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setNowOpen(false)}
-                        className="py-4 flex items-center justify-between text-[14px] text-black hover:text-brand transition-colors"
-                      >
-                        <span>{item.label}</span>
-                        <ArrowUpRight className="size-4 shrink-0" />
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 border-t border-[#eeeeee] divide-x divide-[#eeeeee] text-[13px] font-semibold">
-                <Link
-                  href="/#contact"
-                  onClick={() => setNowOpen(false)}
-                  className="py-4 flex items-center justify-center gap-1 hover:bg-brand hover:text-white transition-colors"
-                >
-                  <span>{lang === "ko" ? "문의하기" : "Inquiry"}</span>
-                  <ArrowUpRight className="size-3.5" />
-                </Link>
-                <a
-                  href="https://bumjin.career.greetinghr.com/ko/home"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="py-4 flex items-center justify-center gap-1 hover:bg-brand hover:text-white transition-colors"
-                >
-                  <span>{lang === "ko" ? "채용안내" : "Careers"}</span>
-                  <ArrowUpRight className="size-3.5" />
-                </a>
-                <Link
-                  href="/company#location"
-                  onClick={() => setNowOpen(false)}
-                  className="py-4 flex items-center justify-center gap-1 hover:bg-brand hover:text-white transition-colors"
-                >
-                  <span>{lang === "ko" ? "오시는길" : "Location"}</span>
-                  <MapPin className="size-3.5" />
-                </Link>
-              </div>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
 
       {/* Full Sitemap / Mobile Menu Drawer */}
       <AnimatePresence>

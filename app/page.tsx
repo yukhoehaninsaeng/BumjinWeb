@@ -115,7 +115,7 @@ function CircleCTA({
   );
 }
 
-/* ─── Right-side OCI Vertical Section Pagination ─── */
+/* ─── Right-side Minimal Vertical Progress Rail ─── */
 
 const SECTION_NAV: { id: string; labels: Record<Lang, string> }[] = [
   { id: "hero", labels: { ko: "메인", en: "Main", zh: "首页", ja: "メイン" } },
@@ -136,56 +136,71 @@ function SectionPagination({
   lang: Lang;
 }) {
   const isDarkHero = activeId === "hero";
+  const activeIdx = Math.max(
+    0,
+    SECTION_NAV.findIndex((s) => s.id === activeId)
+  );
+  const currentNum = String(activeIdx + 1).padStart(2, "0");
+  const totalNum = String(SECTION_NAV.length).padStart(2, "0");
 
   return (
     <aside
       aria-label="Section pagination"
-      className="hidden 2xl:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 flex-col items-end"
+      className="hidden 2xl:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 flex-col items-end gap-2.5"
     >
-      {SECTION_NAV.map((sec, i) => {
-        const active = activeId === sec.id;
-        return (
-          <div key={sec.id} className="flex flex-col items-end">
+      <span
+        className={`text-[11px] font-mono font-semibold tabular-nums tracking-wider transition-colors ${
+          isDarkHero ? "text-white" : "text-black"
+        }`}
+      >
+        {currentNum}
+      </span>
+
+      <div className="flex flex-col items-end gap-1">
+        {SECTION_NAV.map((sec) => {
+          const active = activeId === sec.id;
+          return (
             <a
+              key={sec.id}
               href={`#${sec.id}`}
+              aria-label={sec.labels[lang]}
               className="group flex items-center gap-2.5 py-0.5"
             >
               <span
-                className={`text-[12px] font-semibold whitespace-nowrap transition-all duration-200 ${
-                  active
-                    ? isDarkHero
-                      ? "opacity-100 text-white"
-                      : "opacity-100 text-brand"
-                    : "opacity-0 group-hover:opacity-100 text-[#999999]"
-                }`}
+                className={`text-[11px] font-semibold whitespace-nowrap transition-opacity duration-200 ${
+                  isDarkHero
+                    ? "text-white/85"
+                    : "text-[#666666] group-hover:text-black"
+                } opacity-0 group-hover:opacity-100`}
               >
                 {sec.labels[lang]}
               </span>
               <span
-                className={`w-2.5 h-2.5 rounded-full transition-all duration-200 ${
+                className={`block w-[2px] rounded-full transition-all duration-200 ${
                   active
-                    ? "bg-brand scale-110"
+                    ? "h-6 bg-brand"
                     : isDarkHero
-                      ? "bg-white/35 group-hover:bg-white"
-                      : "bg-[#dddddd] group-hover:bg-black"
+                      ? "h-3 bg-white/25 group-hover:bg-white/75"
+                      : "h-3 bg-[#dddddd] group-hover:bg-black/60"
                 }`}
               />
             </a>
-            {i < SECTION_NAV.length - 1 && (
-              <span
-                className={`w-px h-[15px] mr-[4.5px] ${
-                  isDarkHero ? "bg-white/25" : "bg-[#eeeeee]"
-                }`}
-              />
-            )}
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
+
+      <span
+        className={`text-[11px] font-mono tabular-nums tracking-wider transition-colors ${
+          isDarkHero ? "text-white/40" : "text-[#aaaaaa]"
+        }`}
+      >
+        {totalNum}
+      </span>
     </aside>
   );
 }
 
-/* ─── HERO VIDEO — Original Full-Bleed Video + OCI Glassmorphic Quick Stack ─── */
+/* ─── HERO VIDEO — Full-Bleed Acoustic Video + Bottom Horizon Dock ─── */
 
 const HERO_COPY: Record<Lang, { tag: string; headline: string; body: string }> =
   {
@@ -211,14 +226,70 @@ const HERO_COPY: Record<Lang, { tag: string; headline: string; body: string }> =
     },
   };
 
+const HERO_DOCK_COPY: Record<
+  Lang,
+  {
+    capLabel: string;
+    sitesValue: string;
+    sitesLabel: string;
+    sinceLabel: string;
+    elecTitle: string;
+    moldTitle: string;
+    careers: string;
+    location: string;
+  }
+> = {
+  ko: {
+    capLabel: "글로벌 누적 양산",
+    sitesValue: "6개국 · 8거점",
+    sitesLabel: "글로벌 제조 네트워크",
+    sinceLabel: "원스톱 ODM / OEM",
+    elecTitle: "전자사업부 · 사운드바/스피커 ODM",
+    moldTitle: "금형 · 사출사업부 & 스타트업 랩",
+    careers: "채용",
+    location: "오시는길",
+  },
+  en: {
+    capLabel: "Cumulative Production",
+    sitesValue: "6 Countries · 8 Sites",
+    sitesLabel: "Global Manufacturing",
+    sinceLabel: "One-Stop ODM / OEM",
+    elecTitle: "Electronics · Audio ODM/OEM",
+    moldTitle: "Mold & Injection / Startup Lab",
+    careers: "Careers",
+    location: "Location",
+  },
+  zh: {
+    capLabel: "累计量产规模",
+    sitesValue: "6国 · 8大基地",
+    sitesLabel: "全球制造网络",
+    sinceLabel: "一站式 ODM / OEM",
+    elecTitle: "电子事业部 · 音响 ODM/OEM",
+    moldTitle: "模具 · 注塑事业部 & 初创实验室",
+    careers: "招聘",
+    location: "交通指南",
+  },
+  ja: {
+    capLabel: "累計量産実績",
+    sitesValue: "6カ国 · 8拠点",
+    sitesLabel: "グローバル製造拠点",
+    sinceLabel: "ワンストップ ODM / OEM",
+    elecTitle: "電子事業部 · 音響 ODM/OEM",
+    moldTitle: "金型 · 射出成形 & スタートアップラボ",
+    careers: "採用",
+    location: "アクセス",
+  },
+};
+
 function HeroVideo({ lang }: { lang: Lang }) {
   const c = HERO_COPY[lang];
+  const d = HERO_DOCK_COPY[lang];
   const heroT = translations[lang].hero;
 
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center bg-[#0b0d12] text-white overflow-hidden"
+      className="relative min-h-screen flex flex-col justify-between bg-[#0b0d12] text-white overflow-hidden"
     >
       {/* Original Background Video */}
       <video
@@ -230,145 +301,145 @@ function HeroVideo({ lang }: { lang: Lang }) {
         className="absolute inset-0 w-full h-full object-cover"
       />
 
-      {/* Directional dark gradient for clear readability */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/40" />
+      {/* Directional dark gradient: clear left readability, open right video visibility */}
+      <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/25 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25 pointer-events-none" />
 
-      {/* Main Responsive Container */}
-      <div className="relative z-10 mx-auto w-full max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20 pt-[104px] pb-16 lg:pt-[140px] lg:pb-24">
-        <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-10 xl:gap-14">
-          {/* Left: Headline & Actions */}
-          <div className="min-w-0 max-w-3xl">
-            <p className="inline-flex items-center gap-2.5 text-[12px] sm:text-[13px] font-semibold tracking-[0.16em] uppercase text-white/85 mb-5">
-              <span aria-hidden="true" className="bumjin-leaf-dot" />
-              <span>{c.tag}</span>
-            </p>
+      {/* Main Hero Copy Container */}
+      <div className="relative z-10 flex-1 flex items-center mx-auto w-full max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20 pt-[112px] pb-12 lg:pt-[148px] lg:pb-16">
+        <div className="min-w-0 max-w-3xl">
+          <p className="inline-flex items-center gap-2.5 text-[12px] sm:text-[13px] font-semibold tracking-[0.16em] uppercase text-white/85 mb-5">
+            <span aria-hidden="true" className="bumjin-leaf-dot" />
+            <span>{c.tag}</span>
+          </p>
 
-            <h1
-              className="font-bold text-white leading-[1.15] tracking-[-0.03em] mb-6 whitespace-pre-line break-keep"
-              style={{ fontSize: "clamp(28px, 4.4vw, 64px)" }}
-            >
-              {c.headline}
-            </h1>
+          <h1
+            className="font-bold text-white leading-[1.15] tracking-[-0.03em] mb-6 whitespace-pre-line break-keep"
+            style={{ fontSize: "clamp(28px, 4.4vw, 64px)" }}
+          >
+            {c.headline}
+          </h1>
 
-            <p className="text-white/80 text-[15px] sm:text-[17px] lg:text-[19px] leading-[1.7] font-light max-w-xl mb-9 break-keep">
-              {c.body}
-            </p>
+          <p className="text-white/80 text-[15px] sm:text-[17px] lg:text-[19px] leading-[1.7] font-light max-w-xl mb-9 break-keep">
+            {c.body}
+          </p>
 
-            <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-              <CircleCTA href="#contact" label={heroT.cta1} light />
-              <Link
-                href="/business"
-                className="text-[14px] font-semibold text-white border border-white/40 hover:border-brand hover:bg-brand px-6 py-3 transition-colors whitespace-nowrap"
-              >
-                {heroT.cta2}
-              </Link>
-            </div>
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+            <CircleCTA href="#contact" label={heroT.cta1} light />
           </div>
+        </div>
+      </div>
 
-          {/* Right: OCI-Style 4-Card Glassmorphic Stack (stacks cleanly below on < xl) */}
-          <div className="w-full xl:w-[420px] shrink-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-2.5">
-            {/* Card 1: Production Snapshot */}
-            <div className="hero-glass-card p-5">
-              <div className="flex items-center justify-between gap-2 text-[12px] mb-2">
-                <span className="font-semibold text-white">
-                  {lang === "ko" ? "글로벌 생산 역량" : "GLOBAL CAPACITY"}
-                </span>
-                <span className="text-white/60">6 Countries · 8 Sites</span>
+      {/* Bottom Horizon Dock (Full-Width Architectural Bar) */}
+      <div className="relative z-10 w-full bg-black/55 backdrop-blur-2xl border-t border-white/15">
+        <div className="mx-auto w-full max-w-[1920px] px-5 sm:px-8 lg:px-12 xl:px-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/15">
+            {/* Zone 1: Key Figures */}
+            <div className="lg:col-span-5 py-4 sm:py-5 lg:pr-8 flex items-center justify-between sm:justify-start gap-5 sm:gap-8">
+              <div className="min-w-0">
+                <p className="text-[22px] sm:text-[26px] font-semibold leading-none tracking-tight tabular-nums">
+                  50M<span className="text-brand">+</span>
+                </p>
+                <p className="text-[12px] text-white/60 mt-1.5 whitespace-nowrap">
+                  {d.capLabel}
+                </p>
               </div>
-              <div className="flex items-baseline justify-between gap-3 flex-wrap">
-                <span className="text-[34px] sm:text-[38px] font-light leading-none tracking-tight">
-                  50M+
-                </span>
-                <div className="text-right text-[12px]">
-                  <p className="text-brand font-semibold">▲ Since 1991</p>
-                  <p className="text-white/70">
-                    {lang === "ko" ? "원스톱 ODM/OEM 양산" : "One-Stop ODM/OEM"}
-                  </p>
-                </div>
+
+              <span aria-hidden="true" className="h-8 w-px bg-white/15 shrink-0" />
+
+              <div className="min-w-0">
+                <p className="text-[18px] sm:text-[22px] font-semibold leading-none tracking-tight tabular-nums whitespace-nowrap">
+                  {d.sitesValue}
+                </p>
+                <p className="text-[12px] text-white/60 mt-1.5 whitespace-nowrap">
+                  {d.sitesLabel}
+                </p>
               </div>
-            </div>
 
-            {/* Card 2: Brochure & Catalogue */}
-            <div className="hero-glass-card p-5 space-y-2">
-              <p className="text-[12px] font-semibold text-white">
-                {lang === "ko" ? "주요 자료" : "KEY RESOURCES"}
-              </p>
-              <a
-                href="https://drive.google.com/file/d/1AgTHbT-8cOA8aY0oUcxPmB6OSDs0g3Fw/view?usp=sharing"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between bg-white/10 hover:bg-brand px-4 h-[46px] text-[13px] font-medium transition-colors"
-              >
-                <span className="truncate pr-2">Brochure Download</span>
-                <Download className="size-4 shrink-0" />
-              </a>
-              <a
-                href="https://drive.google.com/file/d/1OMeKEWeAUa3uC3UYUXJz3uirCXcg57UE/view?usp=sharing"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between bg-white/10 hover:bg-brand px-4 h-[46px] text-[13px] font-medium transition-colors"
-              >
-                <span className="truncate pr-2">CES2025 Catalogue</span>
-                <Download className="size-4 shrink-0" />
-              </a>
-            </div>
+              <span
+                aria-hidden="true"
+                className="hidden sm:block h-8 w-px bg-white/15 shrink-0"
+              />
 
-            {/* Card 3: Divisions */}
-            <div className="hero-glass-card p-5">
-              <p className="text-[12px] font-semibold text-white mb-2.5">
-                {lang === "ko" ? "핵심 사업부" : "DIVISIONS"}
-              </p>
-              <div className="divide-y divide-white/20 text-[13px]">
-                <Link
-                  href="/business/electronics"
-                  className="flex items-center justify-between pb-2.5 hover:text-brand transition-colors"
-                >
-                  <span className="truncate pr-2">
-                    {lang === "ko"
-                      ? "전자사업부 (사운드바 · 스피커 ODM/OEM)"
-                      : "Electronics (Audio ODM/OEM)"}
-                  </span>
-                  <ArrowUpRight className="size-3.5 shrink-0" />
-                </Link>
-                <Link
-                  href="/business/molding"
-                  className="flex items-center justify-between pt-2.5 hover:text-brand transition-colors"
-                >
-                  <span className="truncate pr-2">
-                    {lang === "ko"
-                      ? "금형 · 사출사업부 & 스타트업 랩"
-                      : "Mold & Injection / Startup Lab"}
-                  </span>
-                  <ArrowUpRight className="size-3.5 shrink-0" />
-                </Link>
+              <div className="hidden sm:block min-w-0">
+                <p className="text-[22px] sm:text-[26px] font-semibold leading-none tracking-tight tabular-nums">
+                  1991
+                </p>
+                <p className="text-[12px] text-white/60 mt-1.5 whitespace-nowrap">
+                  {d.sinceLabel}
+                </p>
               </div>
             </div>
 
-            {/* Card 4: Quick Links Bar */}
-            <div className="hero-glass-card grid grid-cols-3 divide-x divide-white/25 text-[13px] font-semibold">
-              <a
-                href="#contact"
-                className="py-3.5 px-2 flex items-center justify-center gap-1 hover:bg-brand transition-colors whitespace-nowrap"
-              >
-                <span>{lang === "ko" ? "문의" : "Inquiry"}</span>
-                <ArrowUpRight className="size-3.5 shrink-0" />
-              </a>
-              <a
-                href="https://bumjin.career.greetinghr.com/ko/home"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="py-3.5 px-2 flex items-center justify-center gap-1 hover:bg-brand transition-colors whitespace-nowrap"
-              >
-                <span>{lang === "ko" ? "채용" : "Careers"}</span>
-                <ArrowUpRight className="size-3.5 shrink-0" />
-              </a>
+            {/* Zone 2: Core Divisions */}
+            <div className="lg:col-span-4 py-4 sm:py-5 lg:px-8 flex flex-col justify-center gap-2.5">
               <Link
-                href="/company#location"
-                className="py-3.5 px-2 flex items-center justify-center gap-1 hover:bg-brand transition-colors whitespace-nowrap"
+                href="/business/electronics"
+                className="group flex items-center justify-between gap-3 text-[13px] sm:text-[14px] text-white/90 hover:text-brand transition-colors"
               >
-                <span>{lang === "ko" ? "오시는길" : "Map"}</span>
-                <MapPin className="size-3.5 shrink-0" />
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <span className="text-[11px] font-mono text-white/40 group-hover:text-brand transition-colors">
+                    01
+                  </span>
+                  <span className="truncate font-medium">{d.elecTitle}</span>
+                </span>
+                <ArrowUpRight className="size-4 shrink-0 text-white/50 group-hover:text-brand transition-colors" />
               </Link>
+              <Link
+                href="/business/molding"
+                className="group flex items-center justify-between gap-3 text-[13px] sm:text-[14px] text-white/90 hover:text-brand transition-colors"
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <span className="text-[11px] font-mono text-white/40 group-hover:text-brand transition-colors">
+                    02
+                  </span>
+                  <span className="truncate font-medium">{d.moldTitle}</span>
+                </span>
+                <ArrowUpRight className="size-4 shrink-0 text-white/50 group-hover:text-brand transition-colors" />
+              </Link>
+            </div>
+
+            {/* Zone 3: Resources & Quick Utilities */}
+            <div className="lg:col-span-3 py-4 sm:py-5 lg:pl-8 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 flex-1 sm:flex-initial">
+                <a
+                  href="https://drive.google.com/file/d/1AgTHbT-8cOA8aY0oUcxPmB6OSDs0g3Fw/view?usp=sharing"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 bg-white/10 hover:bg-brand px-3.5 h-[40px] text-[12px] sm:text-[13px] font-medium transition-colors whitespace-nowrap"
+                >
+                  <span>Brochure</span>
+                  <Download className="size-3.5 shrink-0" />
+                </a>
+                <a
+                  href="https://drive.google.com/file/d/1OMeKEWeAUa3uC3UYUXJz3uirCXcg57UE/view?usp=sharing"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 bg-white/10 hover:bg-brand px-3.5 h-[40px] text-[12px] sm:text-[13px] font-medium transition-colors whitespace-nowrap"
+                >
+                  <span>CES 2025</span>
+                  <Download className="size-3.5 shrink-0" />
+                </a>
+              </div>
+
+              <div className="flex lg:flex-col items-center lg:items-end gap-3 lg:gap-1 text-[12px] text-white/65 shrink-0">
+                <a
+                  href="https://bumjin.career.greetinghr.com/ko/home"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-white transition-colors whitespace-nowrap"
+                >
+                  <span>{d.careers}</span>
+                  <ArrowUpRight className="size-3 shrink-0" />
+                </a>
+                <Link
+                  href="/company#location"
+                  className="inline-flex items-center gap-1 hover:text-white transition-colors whitespace-nowrap"
+                >
+                  <MapPin className="size-3 shrink-0" />
+                  <span>{d.location}</span>
+                </Link>
+              </div>
             </div>
           </div>
         </div>

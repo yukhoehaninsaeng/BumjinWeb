@@ -54,8 +54,8 @@ export const FACTORIES: Factory[] = [
     address: "경기도 수원시 권선구 산업로 155번길 217 (고색동)",
     tel: "031-493-9415",
     fax: "031-298-9418",
-    lng: 126.972,
-    lat: 37.35,
+    lng: 126.9792,
+    lat: 37.2464,
     type: "hq",
     country: "Korea",
   },
@@ -63,7 +63,7 @@ export const FACTORIES: Factory[] = [
     id: "suwon-mold",
     name: "Bumjin IND Mold (Suwon)",
     shortLabel: {
-      ko: "한국 금형",
+      ko: "한국 금형 (수원)",
       en: "Korea Mold",
       zh: "韩国模具",
       ja: "韓国金型",
@@ -83,8 +83,8 @@ export const FACTORIES: Factory[] = [
     address: "경기도 수원시 권선구 산업로 174-14 (고색동)",
     tel: "031-676-1461",
     fax: "031-292-1466",
-    lng: 126.25,
-    lat: 37.85,
+    lng: 126.9825,
+    lat: 37.2412,
     type: "plant",
     country: "Korea",
   },
@@ -92,7 +92,7 @@ export const FACTORIES: Factory[] = [
     id: "anseong",
     name: "Bumjin IND Injection (Suwon · Anseong)",
     shortLabel: {
-      ko: "한국 사출",
+      ko: "한국 사출 (안성)",
       en: "Korea Molding",
       zh: "韩国注塑",
       ja: "韓国成形",
@@ -112,8 +112,8 @@ export const FACTORIES: Factory[] = [
     address: "경기도 수원시 매영로 160 / 안성시 보개면 신장길 47-10",
     tel: "031-210-4881 / 031-678-9203",
     fax: "031-678-9230",
-    lng: 127.85,
-    lat: 36.45,
+    lng: 127.3096,
+    lat: 37.049,
     type: "plant",
     country: "Korea",
   },
@@ -142,8 +142,8 @@ export const FACTORIES: Factory[] = [
       "CN-04, Dong Mai Industrial Zone, Quang Yen, Quang Ninh, Viet Nam",
     tel: "+84 2033 684 666",
     fax: "+84 2033 684 123",
-    lng: 106.812,
-    lat: 20.948,
+    lng: 106.974,
+    lat: 20.993,
     type: "plant",
     country: "Vietnam",
   },
@@ -172,8 +172,8 @@ export const FACTORIES: Factory[] = [
       "Block B, Jinherui Hi-tech Industrial Park, Huizhou City, Guangdong",
     tel: "+86-0752-319-7998",
     fax: "+86-0752-319-7997",
-    lng: 114.247,
-    lat: 23.021,
+    lng: 114.2335,
+    lat: 22.9788,
     type: "plant",
     country: "China",
   },
@@ -202,8 +202,8 @@ export const FACTORIES: Factory[] = [
       "Carretera Libre Tijuana-Tecate No.22001, El Realito, Tijuana, B.C.",
     tel: "+52 664 231 5126",
     fax: "+52 664 978 2525",
-    lng: -117.038,
-    lat: 32.514,
+    lng: -116.8744,
+    lat: 32.4439,
     type: "plant",
     country: "Mexico",
   },
@@ -232,8 +232,8 @@ export const FACTORIES: Factory[] = [
       "KWS. INDUSTRI JABABEKA TAHAP 3, Block A5B, Cikarang, Indonesia",
     tel: "+62 21-8984-2744",
     fax: "+62 21-8984-2666",
-    lng: 107.14,
-    lat: -6.285,
+    lng: 107.0995,
+    lat: -6.3288,
     type: "plant",
     country: "Indonesia",
   },
@@ -261,20 +261,27 @@ export const FACTORIES: Factory[] = [
     address: "3021 Lőrinci, Heredi ut 050/18, Hungary",
     tel: "+36-20-213-3255",
     fax: "+36-37-999-622",
-    lng: 19.673,
-    lat: 47.741,
+    lng: 19.6786,
+    lat: 47.7378,
     type: "plant",
     country: "Hungary",
   },
 ];
 
-const HQ: [number, number] = [126.972, 37.35];
+const HQ: [number, number] = [126.9792, 37.2464];
 
-const ARCS = FACTORIES.filter((f) => f.id !== "suwon-hq").map((f) => ({
+const ARCS = FACTORIES.filter((f) => f.country !== "Korea").map((f) => ({
   id: f.id,
   from: HQ,
   to: [f.lng, f.lat] as [number, number],
 }));
+
+const KOREA_CLUSTER_LABEL: Record<Lang, string> = {
+  ko: "한국 HQ · 수원/안성 (3)",
+  en: "Korea HQ (3 Sites)",
+  zh: "韩国总部 · 水原/安城 (3)",
+  ja: "韓国本社 · 水原/安城 (3)",
+};
 
 const LIGHT_STYLE =
   "https://basemaps.cartocdn.com/gl/positron-nolabels-gl-style/style.json";
@@ -282,11 +289,24 @@ const LIGHT_STYLE =
 function GlobeController({
   activeFactoryId,
   resetTrigger,
+  onZoomChange,
 }: {
   activeFactoryId: string | null;
   resetTrigger: number;
+  onZoomChange: (zoom: number) => void;
 }) {
   const { map, isLoaded } = useMap();
+
+  // Track zoom level so nearby Korean facilities reveal individual labels cleanly when zoomed in
+  useEffect(() => {
+    if (!map || !isLoaded) return;
+    const handleZoom = () => onZoomChange(map.getZoom());
+    handleZoom();
+    map.on("zoom", handleZoom);
+    return () => {
+      map.off("zoom", handleZoom);
+    };
+  }, [map, isLoaded, onZoomChange]);
 
   // Fly to selected factory when clicked from list or chips
   useEffect(() => {
@@ -294,9 +314,16 @@ function GlobeController({
     const target = FACTORIES.find((f) => f.id === activeFactoryId);
     if (!target) return;
 
+    const targetZoom =
+      target.id === "suwon-hq" || target.id === "suwon-mold"
+        ? 11.5
+        : target.id === "anseong"
+          ? 8.8
+          : 4.2;
+
     map.flyTo({
       center: [target.lng, target.lat],
-      zoom: target.country === "Korea" ? 4.2 : 2.6,
+      zoom: targetZoom,
       duration: 1100,
       essential: true,
     });
@@ -372,6 +399,7 @@ export function FactoryGlobeMap({
 }) {
   const [internalActive, setInternalActive] = useState<string | null>(null);
   const [resetTrigger, setResetTrigger] = useState(0);
+  const [mapZoom, setMapZoom] = useState(1.35);
 
   const activeFactory =
     selectedFactoryId !== undefined ? selectedFactoryId : internalActive;
@@ -422,6 +450,7 @@ export function FactoryGlobeMap({
           <GlobeController
             activeFactoryId={activeFactory}
             resetTrigger={resetTrigger}
+            onZoomChange={setMapZoom}
           />
 
           <MapArc
@@ -438,17 +467,38 @@ export function FactoryGlobeMap({
 
           {FACTORIES.map((factory) => {
             const isSelected = activeFactory === factory.id;
+            const isKoreaSecondary =
+              factory.id === "suwon-mold" || factory.id === "anseong";
+            const showIndividualKorea = mapZoom >= 6.5;
+
+            // Hide secondary Korea badges at global zoom so labels don't pile up on the peninsula,
+            // while keeping all 3 sites at their exact true coordinates.
+            const showLabel =
+              isSelected || !isKoreaSecondary || showIndividualKorea;
+
+            const badgeText =
+              factory.id === "suwon-hq" && !showIndividualKorea && !isSelected
+                ? KOREA_CLUSTER_LABEL[lang]
+                : factory.shortLabel[lang];
+
+            // Offset HQ label slightly above when zoomed in closely so Suwon HQ and Suwon Mold don't overlap
+            const labelPositionClass =
+              factory.id === "suwon-hq" && showIndividualKorea
+                ? "bottom-full mb-1.5"
+                : "top-full mt-1.5";
+
             return (
               <MapMarker
                 key={factory.id}
                 longitude={factory.lng}
                 latitude={factory.lat}
+                anchor="center"
                 onClick={() =>
                   setActiveFactory(isSelected ? null : factory.id)
                 }
               >
                 <MarkerContent>
-                  <div className="flex flex-col items-center gap-0.5 cursor-pointer select-none group">
+                  <div className="relative flex items-center justify-center cursor-pointer select-none group">
                     <div
                       className={`rounded-full border-2 border-white transition-transform ${
                         isSelected
@@ -458,15 +508,17 @@ export function FactoryGlobeMap({
                             : "w-3 h-3 bg-brand shadow-[0_0_8px_rgba(223,7,35,0.55)] group-hover:scale-125"
                       }`}
                     />
-                    <span
-                      className={`px-1.5 py-[2px] border text-[9px] font-semibold whitespace-nowrap leading-tight shadow-sm transition-colors ${
-                        isSelected
-                          ? "bg-brand text-white border-brand"
-                          : "bg-white/95 text-black border-[#dddddd] group-hover:border-brand"
-                      }`}
-                    >
-                      {factory.shortLabel[lang]}
-                    </span>
+                    {showLabel && (
+                      <span
+                        className={`pointer-events-auto absolute left-1/2 -translate-x-1/2 ${labelPositionClass} px-1.5 py-[2px] border text-[10px] font-semibold whitespace-nowrap leading-tight shadow-sm transition-colors ${
+                          isSelected
+                            ? "bg-brand text-white border-brand z-20"
+                            : "bg-white/95 text-black border-[#dddddd] group-hover:border-brand z-10"
+                        }`}
+                      >
+                        {badgeText}
+                      </span>
+                    )}
                   </div>
                 </MarkerContent>
 
