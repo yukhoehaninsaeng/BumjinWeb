@@ -238,11 +238,26 @@ function CEOSection({
           {/* Leadership Card / Photo */}
           <FadeIn className="lg:col-span-5">
             {ceoPhoto ? (
-              <div className="bg-gray-100 aspect-[3/4] relative overflow-hidden">
-                <Image src={ceoPhoto} alt="CEO" fill className="object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-gray-900/75 to-transparent">
-                  <p className="text-[18px] font-black text-white">{t.ceoTitle}</p>
-                  <p className="text-[12px] text-white/65 mt-0.5">{t.ceoCompany}</p>
+              <div className="border border-gray-200/80 bg-[#F4F5F7] overflow-hidden">
+                <div className="aspect-[3/4] relative overflow-hidden">
+                  <Image
+                    src={ceoPhoto}
+                    alt={t.ceoTitle}
+                    fill
+                    priority
+                    className="object-cover object-top"
+                  />
+                </div>
+                <div className="bg-white border-t border-gray-200/80 px-6 py-5 flex items-center justify-between gap-4">
+                  <div>
+                    <span className="block w-6 h-[2px] bg-red-600 mb-2.5" />
+                    <p className="text-[17px] font-black text-gray-900 tracking-tight">
+                      {t.ceoTitle}
+                    </p>
+                    <p className="text-[12px] text-gray-500 mt-0.5">
+                      {t.ceoCompany}
+                    </p>
+                  </div>
                 </div>
               </div>
             ) : (
@@ -1092,7 +1107,7 @@ export default function CompanyPage() {
           t={t.ceo}
           ceoOpening={co?.ceoOpening}
           ceoParagraphs={co?.ceoParagraphs}
-          ceoPhoto={images["company-ceo"]}
+          ceoPhoto={images["company-ceo"] || "/images/ceo-portrait.jpg"}
         />
         <VisionSection
           t={t.vision}
